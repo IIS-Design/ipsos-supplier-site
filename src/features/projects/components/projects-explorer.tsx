@@ -261,14 +261,14 @@ export function ProjectsExplorer({
 
       {projects.length === 0 ? (
         <div className="rounded-md border bg-white px-5 py-10 text-center">
-          <p className="font-medium">No projects available</p>
+          <p className="text-lg font-medium">No projects available</p>
           <p className="mt-1 text-sm text-muted-foreground">
             Projects you participate in will appear here.
           </p>
         </div>
       ) : visibleProjects.length === 0 ? (
         <div className="rounded-md border bg-white px-5 py-10 text-center">
-          <p className="font-medium">
+          <p className="text-lg font-medium">
             {hasActiveFilters
               ? "No projects match these filters"
               : "No projects available"}

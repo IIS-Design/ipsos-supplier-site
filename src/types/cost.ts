@@ -4,11 +4,16 @@ import type { CostStatus } from "./status";
 
 export type BillingMode = "project_level" | "survey_level";
 
+export type CostInvoice = { billingEntity: string; currency: string; invoiceNumber: string; applyToRelated?: boolean };
+
 export type CostApproval = {
   status: Exclude<CostStatus, "pending_approval">;
   decidedAt: string;
   decidedByUserId: UserId;
   note?: string;
+  invoiceNumber?: string;
+  billingEntity?: string;
+  batchId?: string;
 };
 
 export type SupplierCostStatus = "default" | "submitted";

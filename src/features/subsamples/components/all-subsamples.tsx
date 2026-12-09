@@ -46,7 +46,7 @@ export function AllSubsamples({ projectName, subsamples }: { projectName: string
       <DateRangePicker label="Field end date range" value={dates} onChange={setDates} />
     </div>
     <ActiveFilters filters={chips} onClear={clear} />
-    {!results.length ? <div className="rounded-md border p-8 text-center"><h2 className="font-medium">No subsamples found</h2><p className="mt-2 text-muted-foreground">Try changing or clearing your search and filters.</p><Button onClick={clear} type="button" variant="outline" className="mt-4">Clear all filters</Button></div> : <ul aria-label="Available subsamples" className="space-y-3">{results.map(item => <li key={item.id}><SubsampleCard subsample={item} /></li>)}</ul>}
+    {!results.length ? <div className="rounded-md border p-8 text-center"><h2 className="text-lg font-medium">No subsamples found</h2><p className="mt-2 text-muted-foreground">Try changing or clearing your search and filters.</p><Button onClick={clear} type="button" variant="outline" className="mt-4">Clear all filters</Button></div> : <ul aria-label="Available subsamples" className="space-y-3">{results.map(item => <li key={item.id}><SubsampleCard subsample={item} /></li>)}</ul>}
   </section>;
 }
 function SubsampleCard({ subsample: item }: { subsample: Subsample }) {

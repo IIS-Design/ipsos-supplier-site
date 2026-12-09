@@ -43,7 +43,7 @@ export function RecentReportsWidget({ reports, projects, subsamples }: { reports
       <CardContent className="space-y-3 px-2 pb-3 pt-1">
         {recentReports.length === 0 ? (
           <div className="py-5 text-center">
-            <p className="text-sm font-medium">{reports.length ? "No non-failed reports available" : "No reports yet"}</p>
+            <p className="text-lg font-medium">{reports.length ? "No non-failed reports available" : "No reports yet"}</p>
             <p className="mt-1 text-sm text-muted-foreground">
               Reports you run will appear here.
             </p>

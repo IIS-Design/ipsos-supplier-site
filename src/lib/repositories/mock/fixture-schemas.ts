@@ -217,6 +217,9 @@ export const costSchema = z
     approval: z
       .object({
         status: z.enum(["approved", "rejected"]),
+        invoiceNumber: z.string().max(100).optional(),
+        batchId: z.string().optional(),
+        billingEntity: z.string().optional(),
         decidedAt: z.iso.datetime(),
         decidedByUserId: userIdSchema,
         note: z.string().optional(),

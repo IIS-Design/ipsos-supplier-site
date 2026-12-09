@@ -5,6 +5,44 @@ import type { Cost } from "../src/types/cost";
 import type { Project } from "../src/types/project";
 import type { Subsample } from "../src/types/subsample";
 
+test("related invoices require the same batch, entity and currency, with legacy entries limited to their project", async () => {
+  const { relatedInvoiceProjects } = await import("../src/features/costs/related-invoices");
+  const approval = { status: "approved", decidedAt: "2026-12-09T12:00:00Z", decidedByUserId: "user", batchId: "batch-a" } as Cost["approval"];
+  const projects = ["a", "b", "c", "d", "e"].map(id => ({ ...project, id, billingEntity: id === "d" ? "Other" : "Entity" } as Project));
+  const data = projects.map((item, index) => cost(`related-${index}`, { scopeType: "project", projectId: item.id }, { status: "approved", currency: index === 4 ? "EUR" : "USD", approval: index === 2 ? { ...approval!, batchId: "batch-b" } : approval }));
+  const groups = groupCosts(data, projects, []);
+  assert.deepEqual(relatedInvoiceProjects(groups[0], groups, "USD").map(group => group.projectId), ["a", "b"]);
+  const legacy = { ...groups[0], records: groups[0].records.map(cost => ({ ...cost, approval: { ...cost.approval!, batchId: undefined } })) };
+  assert.deepEqual(relatedInvoiceProjects(legacy, [legacy, ...groups.slice(1)], "USD").map(group => group.projectId), ["a"]);
+});
+
+test("multiple entity preview supplies multiple currencies without changing source data", async () => {
+  const { previewMultipleBillingEntities } = await import("../src/features/costs/cost-scenarios");
+  const { groupCostApprovals } = await import("../src/features/costs/approval-groups");
+  const costs = (await import("../src/data/costs.json")).default as Cost[];
+  const projects = (await import("../src/data/projects.json")).default as Project[];
+  const subsamples = (await import("../src/data/subsamples.json")).default as Subsample[];
+  const original = JSON.stringify({ costs, projects, subsamples });
+  const preview = previewMultipleBillingEntities(costs, projects, subsamples);
+  const entities = groupCostApprovals(groupCosts(preview.costs, preview.projects, subsamples));
+  assert.ok(entities.length >= 4);
+  assert.ok(entities.some(entity => entity.totals.length > 1));
+  assert.ok(preview.costs.every(cost => cost.status === "pending_approval" && !cost.approval && cost.id.startsWith("multi-entity-preview-")));
+  assert.equal(JSON.stringify({ costs, projects, subsamples }), original);
+});
+
+test("billing entity filtering matches exactly and preserves complete groups", () => {
+  const groups = groupCosts(records, [{ ...project, billingEntity: " Entity A " }], subsamples);
+  assert.deepEqual(filterCostGroups(groups, { billingEntities: ["Entity A"] }), groups);
+  assert.equal(filterCostGroups(groups, { billingEntities: ["Entity A"] })[0].records.length, records.length);
+  assert.deepEqual(filterCostGroups(groups, { billingEntities: ["Entity"] }), []);
+  assert.deepEqual(filterCostGroups(groups, { billingEntities: ["Other entity", "Entity A"] }), groups);
+  assert.deepEqual(filterCostGroups(groups, { billingEntities: ["Entity A"], country: "missing" }), []);
+  const unresolved = groupCosts(records, [], subsamples);
+  assert.deepEqual(filterCostGroups(unresolved, { billingEntities: ["Entity A"] }), []);
+  assert.deepEqual(filterCostGroups(unresolved, { billingEntities: [] }), unresolved);
+});
+
 const project = { id: "p1", supplierId: "supplier", surveyEventId: "S123", name: "Tracker", status: "live" } as Project;
 const subsamples = [
   { id: "s1", supplierId: "supplier", projectId: "p1", country: "Canada", name: "Parents", jobBookNumber: "J123" },

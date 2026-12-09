@@ -1,5 +1,9 @@
+import type { CostInvoice } from "@/types/cost";
 import { getRepositories } from "@/lib/repositories";
 import type { CostId, SupplierId, UserId } from "@/types/ids";
+
+export const updateCostInvoices = (supplierId: SupplierId, costIds: CostId[], invoices: CostInvoice[], actorId: UserId) =>
+  getRepositories().costs.updateInvoices(supplierId, costIds, invoices, actorId);
 
 export const getCosts = (supplierId: SupplierId) =>
   getRepositories().costs.listForSupplier(supplierId);
@@ -13,6 +17,7 @@ export const decideCosts = (
   decision: "approved" | "rejected",
   actorId: UserId,
   note?: string,
+  invoices?: CostInvoice[],
 ) =>
   getRepositories().costs.decideMany(
     supplierId,
@@ -20,4 +25,5 @@ export const decideCosts = (
     decision,
     actorId,
     note,
+    invoices,
   );

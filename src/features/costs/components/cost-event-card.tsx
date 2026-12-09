@@ -51,6 +51,7 @@ function recordMetadata(records: Cost[], users: User[], history: boolean): Metad
   ];
   if (history) {
     fields.push(
+      { label: "Invoice Number", value: uniqueValues(records.map(cost => cost.approval?.invoiceNumber ? `${cost.currency}: ${cost.approval.invoiceNumber}` : `${cost.currency}: Not provided`)) || "Not provided" },
       { label: "Approver", value: uniqueValues(records.map(cost => { const user = users.find(item => item.id === cost.approval?.decidedByUserId); return user ? `${user.firstName} ${user.lastName}` : "N/A"; })) || "N/A" },
       { label: "Approval Date", value: uniqueValues(records.map(cost => dateTime(cost.approval?.decidedAt))) || "N/A" },
       { label: "Approval Details", value: uniqueValues(records.map(cost => cost.approval?.note || "N/A")) || "N/A" },
@@ -66,7 +67,7 @@ function EntryTable({ records, users, history }: { records: Cost[]; users: User[
   const subsampleMetadata = recordMetadata(records, users, history);
   return <div className="divide-y">{records.map(cost => {
     // Metadata shared by an event or subsample stays next to that level's name.
-    const entryMetadata = recordMetadata([cost], users, history).filter(field => field.label !== "API Enabled" && subsampleMetadata.find(item => item.label === field.label)?.value !== field.value);
+    const entryMetadata = recordMetadata([cost], users, history).filter(field => field.label !== "Invoice Number" && field.label !== "API Enabled" && subsampleMetadata.find(item => item.label === field.label)?.value !== field.value);
     return <div key={cost.id} className="min-w-0 py-2">
       <dl className="flex flex-wrap items-start gap-x-8 gap-y-3 text-sm">
         <Detail label="Completes">{cost.completes.toLocaleString("en")}{cost.completesPercentage != null && <span className="ml-1 text-xs text-muted-foreground">({cost.completesPercentage}%)</span>}</Detail>
@@ -80,16 +81,23 @@ function EntryTable({ records, users, history }: { records: Cost[]; users: User[
   })}</div>;
 }
 
-export function CostEventCard({ group, open, onOpenChange, expandedIds, onToggleSubsample, selected, onSelect, canSelect, users, history, supplierName }: {
+export function CostEventCard({ group, open, onOpenChange, expandedIds, onToggleSubsample, selected, onSelect, canSelect, users, history, supplierName, onEditInvoice }: {
   group: CostGroup; open: boolean; onOpenChange: (open: boolean) => void; expandedIds: Set<string>;
   onToggleSubsample: (id: string) => void; selected: boolean; onSelect: (checked: boolean) => void;
-  canSelect: boolean; users: User[]; history: boolean; supplierName: string;
+  canSelect: boolean; users: User[]; history: boolean; supplierName: string; onEditInvoice?: () => void;
 }) {
   const name = group.project?.name ?? "Unavailable survey event";
   const statuses = [...new Set(group.records.map(cost => cost.status))];
   const jobs = group.jobBookNumbers;
   const breakdowns = getCostBreakdown(group.records);
-  const projectMetadata = recordMetadata(group.projectCosts.length ? group.projectCosts : group.records, users, history);
+  const projectMetadata = recordMetadata(group.projectCosts.length ? group.projectCosts : group.records, users, history).filter(field => field.label !== "Invoice Number");
+  if (history && group.records.some(cost => cost.status === "approved")) projectMetadata.unshift({ label: "Invoice Number", value: <span>{[...new Set(group.records.filter(cost => cost.status === "approved").map(cost => cost.currency))].map((currency, index) => {
+    const records = group.records.filter(cost => cost.status === "approved" && cost.currency === currency);
+    const numbers = uniqueValues(records.map(cost => cost.approval?.invoiceNumber?.trim() || "").filter(Boolean));
+    const missing = records.filter(cost => !cost.approval?.invoiceNumber?.trim()).length;
+    const label = numbers || "Not provided";
+    return <span key={currency}>{index > 0 ? ", " : ""}{onEditInvoice ? <button type="button" className="text-primary underline underline-offset-2 hover:no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" aria-label={`Edit ${currency} invoice number for ${name}`} onClick={onEditInvoice}>{label}</button> : label} ({currency}){numbers && missing > 0 && <span className="text-muted-foreground"> · {missing} cost {missing === 1 ? "entry" : "entries"} without invoice</span>}</span>;
+  })}</span> });
 
   return <li className={`${styles.card} min-w-0 rounded-md border px-3 py-1 ${selected ? "border-indigo-300 ring-1 ring-indigo-200" : "border-border"}`}>
     <Collapsible open={open} onOpenChange={onOpenChange}>
@@ -138,7 +146,7 @@ export function CostEventCard({ group, open, onOpenChange, expandedIds, onToggle
               const id = `${group.id}/subsample/${item.id}`;
               const subsampleOpen = expandedIds.has(id);
               const subsample = item.subsample;
-              const localMetadata = recordMetadata(item.records, users, history).filter(field => field.label !== "API Enabled" && projectMetadata.find(parent => parent.label === field.label)?.value !== field.value);
+              const localMetadata = recordMetadata(item.records, users, history).filter(field => field.label !== "Invoice Number" && field.label !== "API Enabled" && projectMetadata.find(parent => parent.label === field.label)?.value !== field.value);
 
               const totals = new Map<string, number>();
               item.records.forEach(cost => totals.set(cost.currency, (totals.get(cost.currency) ?? 0) + cost.totalCost));

@@ -48,7 +48,7 @@ export function PendingCostApprovalsWidget({
       <CardContent className="px-2 py-0">
         {pendingGroups.length === 0 ? (
           <div className="py-5 text-center">
-            <p className="text-sm font-medium">No costs are pending approval</p>
+            <p className="text-lg font-medium">No costs are pending approval</p>
             <p className="mt-1 text-sm text-muted-foreground">
               New pending cost items will appear here.
             </p>

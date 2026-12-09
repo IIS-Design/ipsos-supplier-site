@@ -1,3 +1,6 @@
+import { relatedInvoiceProjects } from "@/features/costs/related-invoices";
+import { groupCosts } from "@/features/costs/cost-groups";
+import { groupCostApprovals } from "@/features/costs/approval-groups";
 import { linkConfigurationRequestSchema } from "@/features/settings/integration-model";
 import { refreshCostFixtures, restorePendingCostFixtures } from "./refresh-cost-fixtures";
 import { refreshSubsampleFixtures } from "./refresh-subsample-fixtures";
@@ -353,6 +356,30 @@ const reportRepository: ReportRepository = {
 };
 
 const costRepository: CostRepository = {
+  async updateInvoices(supplierId, costIds, invoices, actorId) {
+    if (!users.some(user => user.id === actorId && user.supplierId === supplierId && user.role === "admin")) throw new Error("Only a supplier administrator may edit invoices.");
+    const selected = [...new Set(costIds)].map(id => costRecords.find(cost => cost.id === id && cost.supplierId === supplierId));
+    if (!selected.length || selected.some(cost => !cost || cost.status !== "approved" || !cost.approval)) throw new Error("Only approved costs can have invoice numbers edited.");
+    const groups = groupCosts(selected as Cost[], projects, subsamples);
+    if (groups.length !== 1 || !groups[0].project) throw new Error("Select approved costs from one project.");
+    const entity = groups[0].project.billingEntity?.trim();
+    const currencies = new Set(groups[0].records.map(cost => cost.currency));
+    const seen = new Set<string>();
+    if (!invoices.length) throw new Error("No invoice changes provided.");
+    for (const invoice of invoices) {
+      if (!entity || invoice.billingEntity !== entity || !currencies.has(invoice.currency) || seen.has(invoice.currency) || invoice.invoiceNumber.trim().length > 100) throw new Error("Invoice details do not match the selected project.");
+      seen.add(invoice.currency);
+    }
+    const allGroups = groupCosts(costRecords.filter(cost => cost.supplierId === supplierId), projects, subsamples);
+    const updates = new Map<string, Cost>();
+    for (const invoice of invoices) {
+      const targets = invoice.applyToRelated ? relatedInvoiceProjects(groups[0], allGroups, invoice.currency).flatMap(group => group.records) : groups[0].records.filter(cost => cost.currency === invoice.currency);
+      for (const cost of targets) updates.set(cost.id, { ...cost, approval: { ...cost.approval!, invoiceNumber: invoice.invoiceNumber.trim(), billingEntity: entity } });
+    }
+    const updated = [...updates.values()];
+    for (const cost of updated) costRecords[costRecords.findIndex(item => item.id === cost.id && item.supplierId === supplierId)] = cost;
+    return updated;
+  },
   async listForSupplier(supplierId: SupplierId) {
     return costRecords.filter((cost) => cost.supplierId === supplierId);
   },
@@ -363,7 +390,7 @@ const costRepository: CostRepository = {
       ) ?? null
     );
   },
-  async decideMany(supplierId, costIds, decision, actorId, note) {
+  async decideMany(supplierId, costIds, decision, actorId, note, invoices) {
     const actor = users.find(
       (user) =>
         user.id === actorId &&
@@ -387,7 +414,27 @@ const costRepository: CostRepository = {
       throw new Error("Only pending costs can be approved or rejected.");
     }
 
+    const approvalEntities = groupCostApprovals(groupCosts(selected as Cost[], projects, subsamples));
+    const invoiceByCost = new Map<string, { invoiceNumber: string; billingEntity: string }>();
+    if (invoices) {
+      if (decision !== "approved") throw new Error("Invoice numbers apply only to approvals.");
+      const expected = new Set(approvalEntities.flatMap(entity => entity.totals.map(total => JSON.stringify([entity.billingEntity, total.currency]))));
+      const seen = new Set<string>();
+      for (const invoice of invoices) {
+        const key = JSON.stringify([invoice.billingEntity, invoice.currency]);
+        if (!expected.has(key) || seen.has(key) || !invoice.billingEntity || invoice.invoiceNumber.trim().length > 100) {
+          throw new Error("Invoice details do not match the selected billing entities and currencies.");
+        }
+        seen.add(key);
+        const entity = approvalEntities.find(item => item.billingEntity === invoice.billingEntity)!;
+        for (const cost of entity.projects.flatMap(project => project.records)) {
+          if (cost.currency === invoice.currency) invoiceByCost.set(cost.id, { invoiceNumber: invoice.invoiceNumber.trim(), billingEntity: entity.billingEntity });
+        }
+      }
+      if (seen.size !== expected.size) throw new Error("Review every billing entity and currency before approving.");
+    }
     const decidedAt = new Date().toISOString();
+    const batchId = randomUUID();
     const updated = selected.map((cost) => ({
       ...cost!,
       status: decision,
@@ -395,12 +442,13 @@ const costRepository: CostRepository = {
         decision === "approved"
           ? ("published" as const)
           : ("rejected" as const),
-      publishedAt: decision === "approved" ? decidedAt : cost!.publishedAt,
       approval: {
         status: decision,
         decidedAt,
         decidedByUserId: actorId,
+        batchId,
         ...(note ? { note } : {}),
+        ...(invoiceByCost.get(cost!.id) ?? {}),
       },
     }));
 

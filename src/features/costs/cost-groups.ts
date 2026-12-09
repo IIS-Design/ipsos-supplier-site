@@ -90,6 +90,7 @@ export function costsForView(costs: readonly Cost[], view: "pending" | "history"
 }
 
 export type CostGroupFilters = {
+  billingEntities?: string[];
   search?: string;
   country?: string;
   status?: string;
@@ -102,6 +103,7 @@ export function filterCostGroups(groups: readonly CostGroup[], filters: CostGrou
   const query = filters.search?.trim().toLocaleLowerCase();
   if (filters.dateFrom && filters.dateTo && filters.dateFrom > filters.dateTo) return [];
   return groups.filter((group) => {
+    if (filters.billingEntities?.length && !filters.billingEntities.includes(group.project?.billingEntity?.trim() ?? "")) return false;
     if (filters.country && filters.country !== "all" && !group.records.some((cost) => cost.country === filters.country)
       && !group.subsamples.some((child) => child.subsample?.country === filters.country)) return false;
     if (filters.status && filters.status !== "all" && !group.records.some((cost) => cost.status === filters.status)) return false;

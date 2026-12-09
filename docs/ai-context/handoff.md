@@ -1,5 +1,14 @@
 # AI handoff - read first
 
+## Costs and Monthly Billing update December 9 2026
+
+Read [Costs and Monthly Billing continuation](costs-monthly-billing-continuation.md)
+for the latest implemented approval/invoice workflow, validation, agreed business
+rules, supplied evidence and next steps. Costs UI was browser-reviewed; Monthly
+Billing currently has only navigation, tabs and empty states. Resume with the
+monthly records layout. Keep all prototype explanations and test controls inside
+Prototype Tools, with production-style UI everywhere else.
+
 Human-facing project entry point: [README.md](../../README.md). This handoff remains
 the primary onboarding document for AI agents.
 

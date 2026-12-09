@@ -1,6 +1,21 @@
 /** Newest day first. Add implemented changes here when shipping work; do not use build time as the update date. */
 export const changelog = [
   {
+    date: "2026-12-09",
+    title: "Costs approval, invoice editing and separate Monthly Billing",
+    validation: "TypeScript, full ESLint, all 87 automated tests (including 23 Costs tests), git diff checks and webpack production build passed. Browser checks at 1440px and 390px verified entity search/pills, clearing selection with filters, multi-entity/multi-currency approval, retained invoice inputs across steps, close/Escape confirmation, individual and related-event History edits, 18px empty-state text and no horizontal overflow. Browser console had no warnings/errors. Browser actions used the local multiple-entity scenario; mock repository updates and isolation were checked by automated tests.",
+    changes: [
+      "Added a searchable multiple-selection Billing Entity filter to Costs Pending Approval and History. Removable pills have a 256px maximum width, ellipsis and full names on hover. Entity filters use OR matching and retain whole events. Filter changes clear selection and reset pagination. Entity catalogue ID mapping remains pending.",
+      "Approval now steps through billing entities in one modal, preserving inputs between steps. Each currency has a total, an optional Invoice Number and expandable details for its own events and costs. Confirm All Costs submits the entire batch once. The mock server validates assignments before changing any records and preserves original publication dates. Reject Selected is hidden.",
+      "Aligned Approve costs, entity arrows/counter and the close control. Entity names use 18px primary-blue text. Invoice Number has a gray (Optional) suffix; label and total share a row where space permits. The modal has no footer Cancel button or introductory description. Closing with unsaved invoice edits asks for confirmation; unchanged forms close directly. Closing is blocked while saving.",
+      "History shows number (currency), with clickable values or Not provided opening the shared modal for approved costs in that project. Administrators can add, edit or clear invoices by currency while preserving unchanged currencies and approval dates. Partial assignments show a separate count of entries without invoices.",
+      "New approvals retain explicit batch IDs. An unchecked Apply to all N related survey events option appears per currency when other events share the batch and billing entity. Selecting it expands the affected list and updates the total; the server derives related records. Legacy approvals without batch IDs remain project-only.",
+      "Added Multiple billing entities to Costs Prototype Tools with multiple currencies, local approval and History-editing simulation. Customer pages show normal product messages; scenario explanations remain in Prototype Tools. Modal breakdowns use numbered cost-entry labels instead of internal IDs. Durable storage and real finance integration remain pending; repository saves are in-memory mocks.",
+      "Added Monthly Billing beside Costs in desktop/mobile navigation, with an authenticated page, Pending Approval and History tabs and empty states. Monthly records, approvals and report generation are not implemented yet.",
+      "Standardized empty-state lead text to 18px across Costs, Monthly Billing, Projects, subsample search, Reports, user search, dashboard Costs/Reports widgets and shared subsample previews. Secondary text keeps its smaller size. Browser QA corrected invoice-row wrapping and kept entity counters on one line at narrow widths.",
+    ],
+  },
+  {
     date: "2026-11-20",
     title: "Dashboard layout, Costs consistency and compact Reports",
     changes: [

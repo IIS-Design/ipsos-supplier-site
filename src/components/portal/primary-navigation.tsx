@@ -16,6 +16,7 @@ const baseNavigation = [
   { href: "/projects", label: "Projects" },
   { href: "/reports", label: "Reports" },
   { href: "/costs", label: "Costs" },
+  { href: "/monthly-billing", label: "Monthly Billing" },
   { href: "/docs", label: "Docs" },
 ] as const;
 

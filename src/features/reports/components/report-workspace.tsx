@@ -68,7 +68,7 @@ function ReportList({
 
   if (reports.length === 0) {
     return (
-      <p className="px-4 py-10 text-center text-sm text-muted-foreground">
+      <p className="px-4 py-10 text-center text-lg text-muted-foreground">
         {emptyMessage}
       </p>
     );

@@ -1,3 +1,4 @@
+import type { CostInvoice } from "@/types/cost";
 import type { LinkConfigurationRequest } from "@/features/settings/integration-model";
 import type { ContactOverrideInput } from "@/features/contacts/contact-model";
 import type { SettingsValues, EditableSettingsSection, UserManagementRequest } from "@/features/settings/settings-model";
@@ -71,6 +72,7 @@ export interface ReportRepository {
 }
 
 export interface CostRepository {
+  updateInvoices(supplierId: SupplierId, costIds: CostId[], invoices: CostInvoice[], actorId: UserId): Promise<Cost[]>;
   listForSupplier(supplierId: SupplierId): Promise<Cost[]>;
   getById(supplierId: SupplierId, costId: CostId): Promise<Cost | null>;
   decideMany(
@@ -79,6 +81,7 @@ export interface CostRepository {
     decision: "approved" | "rejected",
     actorId: UserId,
     note?: string,
+  invoices?: CostInvoice[],
   ): Promise<Cost[]>;
 }
 

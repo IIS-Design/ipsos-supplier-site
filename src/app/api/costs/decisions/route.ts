@@ -8,6 +8,7 @@ const decisionSchema = z
   .object({
     decision: z.enum(["approved", "rejected"]),
     costIds: z.array(z.string().min(1)).min(1).max(100),
+    invoices: z.array(z.object({ billingEntity: z.string().trim().min(1), currency: z.string().min(1), invoiceNumber: z.string().trim().max(100) }).strict()).max(100).optional(),
     note: z.string().trim().max(500).optional(),
   })
   .strict();
@@ -52,6 +53,7 @@ export async function POST(request: Request) {
       parsed.data.decision,
       user.id,
       parsed.data.note,
+      parsed.data.invoices,
     );
     return NextResponse.json({ costs: updatedCosts }, { status: 200 });
   } catch (error) {
