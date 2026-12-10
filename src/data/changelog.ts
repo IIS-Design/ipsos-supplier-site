@@ -1,6 +1,14 @@
 /** Newest day first. Add implemented changes here when shipping work; do not use build time as the update date. */
 export const changelog = [
   {
+    date: "2026-12-10",
+    title: "Correct base-path redirects",
+    validation: "TypeScript and ESLint for the three changed route files passed. Verified installed Next.js redirect handling adds basePath. Local HTTP verification returned 307 with Location: /supplier/projects/ from /supplier/. Production verification remains pending.",
+    changes: [
+      "Removed the manually repeated /supplier prefix from the home, authenticated login and legacy organization settings redirects. Next.js applies the configured basePath once, directing the portal entry to /supplier/projects/.",
+    ],
+  },
+  {
     date: "2026-12-09",
     title: "Costs approval, invoice editing and separate Monthly Billing",
     validation: "TypeScript, full ESLint, all 87 automated tests (including 23 Costs tests), git diff checks and webpack production build passed. Browser checks at 1440px and 390px verified entity search/pills, clearing selection with filters, multi-entity/multi-currency approval, retained invoice inputs across steps, close/Escape confirmation, individual and related-event History edits, 18px empty-state text and no horizontal overflow. Browser console had no warnings/errors. Browser actions used the local multiple-entity scenario; mock repository updates and isolation were checked by automated tests.",
