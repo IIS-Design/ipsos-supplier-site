@@ -3,7 +3,7 @@ import { SubsampleWorkspaceShell } from "@/features/subsamples/components/subsam
 import { AllSubsamplesLoader } from "@/features/subsamples/components/all-subsamples-loader";
 import { SubsampleListError } from "@/features/subsamples/components/subsample-list-error";
 import type { Subsample } from "@/types/subsample";
-import { getCurrentUser } from "@/lib/auth/session";
+import { requireUser } from "@/lib/auth/session";
 import { getProject } from "@/services/project-service";
 import { getProjectSubsamples } from "@/services/subsample-service";
 import type { ProjectId } from "@/types/ids";
@@ -15,9 +15,8 @@ export default async function ProjectSubsamplesRoute({
 }) {
   const [{ projectId: rawProjectId }, user] = await Promise.all([
     params,
-    getCurrentUser(),
+    requireUser(),
   ]);
-  if (!user) notFound();
 
   const projectId = rawProjectId as ProjectId;
   const project = await getProject(user.supplierId, projectId);

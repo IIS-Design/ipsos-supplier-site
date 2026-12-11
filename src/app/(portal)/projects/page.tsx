@@ -3,19 +3,14 @@ import { ProjectsWorkspace } from "@/features/projects/components/activity-panel
 import { ProjectsExplorer } from "@/features/projects/components/projects-explorer";
 import { PendingCostApprovalsWidget } from "@/features/projects/components/pending-cost-approvals-widget";
 import { RecentReportsWidget } from "@/features/projects/components/recent-reports-widget";
-import { getCurrentUser } from "@/lib/auth/session";
+import { requireUser } from "@/lib/auth/session";
 import { getCosts } from "@/services/cost-service";
 import { getProjects } from "@/services/project-service";
 import { getReports } from "@/services/report-service";
 import { getSubsamples } from "@/services/subsample-service";
 
 export default async function ProjectsRoute() {
-  const user = await getCurrentUser();
-  if (!user) {
-    throw new Error(
-      "Authenticated user session was unavailable while loading projects.",
-    );
-  }
+  const user = await requireUser();
 
   const [projects, subsamples, reports, costs] = await Promise.all([
     getProjects(user.supplierId),

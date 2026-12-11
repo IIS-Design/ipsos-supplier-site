@@ -8,6 +8,7 @@
     "start": "node .next/standalone/server.js",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
+    "test:routing": "ROUTING_TEST_ORIGIN=${ROUTING_TEST_ORIGIN:-http://localhost:3000} node --import tsx --test tests/routing-http.test.ts",
     "test:costs": "node --conditions=react-server --import tsx --test tests/cost-groups.test.ts tests/cost-restore.test.ts tests/subsample-id.test.ts",
     "test:contacts": "node --conditions=react-server --import tsx --test tests/contacts.test.ts",
     "test:emails": "node --conditions=react-server --import tsx --test tests/email-templates.test.ts",

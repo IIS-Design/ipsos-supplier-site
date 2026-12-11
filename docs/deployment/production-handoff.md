@@ -148,6 +148,38 @@ The local smoke test uses `/supplier/_health/`; `.iis-deploy` uses the service-n
 This application currently has **mock prototype authentication**, not production identity. Setting a strong `MOCK_AUTH_SECRET` only protects the integrity of its signed session cookies. It does not make authentication safe: before a fixture account resets its password, any non-empty password is accepted; demo administrator and user accounts are present; there is no SSO, MFA, rate limiting, lockout, or verified email; and passwords, recovery tokens, sessions, and application changes are process-local. A fixture review found internal `@ipsos.com` contact values in the sample Subsample data, so the repository cannot currently be certified as containing only synthetic personal data. Remove or replace those values and obtain data-owner confirmation before exposing the route. The application must not be exposed as a real supplier portal or used with real supplier data until mock authentication and prototype data/storage are replaced with production-grade services. A public deployment with mock auth exposes the prototype's demo accounts and functionality to anyone who can reach it. Cloudflare Access restricting `/supplier/*` to named prototype testers is a practical interim restriction, not a substitute for production authentication.
 ## Subpath routing audit
 
+### Redirect regression checks
+
+The entry page reads the session at request time: `/supplier/` sends anonymous
+visitors to `/supplier/login/` and authenticated visitors to `/supplier/projects/`.
+It must remain dynamic. A static redirect can acquire `s-maxage=31536000` and remain
+cached at the edge long after application code changes. Protected pages must call
+`requireUser()` instead of throwing or calling `notFound()` for a missing session:
+Next renders pages and layouts concurrently, so the layout alone cannot guard the
+page's data access. A temporary config redirect repairs legacy
+`/supplier/supplier/...` URLs while preserving query parameters.
+
+Run `npm run test:routing` against a local dev server, or
+`ROUTING_TEST_ORIGIN=http://127.0.0.1:3109 npm run test:routing` against a disposable
+production/standalone server with `MOCK_AUTH_SECRET` set. Tests sign into both demo
+roles and log out; they deliberately reject non-local targets. They cover slash
+normalization, cache headers, anonymous/invalid sessions, legacy URLs, query
+preservation, prefixed static assets, page redirects (HTTP and streaming), protected
+routes, role restrictions and session cookies. Production browser checks require
+HTTPS or a localhost context because session cookies are Secure.
+
+For an existing installation, deploy the rebuilt image first, then purge Cloudflare
+cache entries for `https://design.go.ar/supplier` and
+`https://design.go.ar/supplier/` (including cached query variants if a cache rule
+includes them). If edge cache rules override origin cache headers, bypass caching
+for the entry and authenticated portal pages. Purging alone cannot fix an old
+image. Verify `git ls-remote origin refs/heads/main` contains the intended release,
+the deployment workflow succeeded, and Compose pins its new immutable image digest.
+Check the origin and public response: `/supplier/` must no longer return
+`x-nextjs-prerender: 1` or a positive `s-maxage`, and a fresh anonymous request must
+reach `/supplier/login/` without a repeated prefix. Browser-cached old redirects
+may need a reload; the legacy redirect recovers their duplicated destinations.
+
 The public application lives at `https://design.go.ar/supplier/`, including local
 production builds at `http://localhost:3000/supplier/`. `basePath` is compiled into
 the application; changing it requires rebuilding the image. The proxy must retain

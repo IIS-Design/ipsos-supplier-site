@@ -1,6 +1,5 @@
-import { notFound } from "next/navigation";
 import { ReportWorkspace } from "@/features/reports/components/report-workspace";
-import { getCurrentUser } from "@/lib/auth/session";
+import { requireUser } from "@/lib/auth/session";
 import { getProjects } from "@/services/project-service";
 import { getReports } from "@/services/report-service";
 import { getSubsamples } from "@/services/subsample-service";
@@ -10,8 +9,7 @@ export default async function ReportsRoute({
 }: {
   searchParams: Promise<{ view?: string; created?: string }>;
 }) {
-  const [user, query] = await Promise.all([getCurrentUser(), searchParams]);
-  if (!user) notFound();
+  const [user, query] = await Promise.all([requireUser(), searchParams]);
   const [reports, projects, subsamples] = await Promise.all([
     getReports(user.supplierId),
     getProjects(user.supplierId),

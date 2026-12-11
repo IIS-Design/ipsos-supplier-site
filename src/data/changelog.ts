@@ -1,6 +1,17 @@
 /** Newest day first. Add implemented changes here when shipping work; do not use build time as the update date. */
 export const changelog = [
   {
+    date: "2026-12-11",
+    title: "Session-aware entry and legacy URL recovery",
+    validation: "TypeScript, full ESLint and diff checks passed. The full automated suite passed 95 tests with the opt-in HTTP suite skipped; its six tests passed separately against development and the final production standalone build. HTTP coverage includes anonymous and invalid sessions, both demo roles, login/logout, cache headers, prefixed assets, slash normalization, legacy duplicate paths, query preservation, protected pages and HTTP/streaming redirects. Browser checks verified development login plus standalone duplicate-URL recovery, login, project navigation and logout. Isolated webpack production build passed; its external node_modules symlink produced tracing warnings. Public read-only checks still found the old static duplicate redirect (including a Cloudflare MISS); origin/main remained at f5718de. Deploying the rebuilt release and purging old edge entries remain pending.",
+    changes: [
+      "The portal entry now reads the session per request, redirecting anonymous visitors straight to /supplier/login/ and signed-in visitors to /supplier/projects/. It is dynamic and sends private/no-store cache headers instead of a year-long shared-cacheable static redirect.",
+      "Added a temporary redirect recovering legacy /supplier/supplier/... URLs to their canonical paths while retaining query values and trailing slashes.",
+      "Projects, Costs, Reports, report creation and project subsample pages now require a session directly. Missing sessions redirect to login consistently instead of racing the layout with errors or not-found responses.",
+      "Added npm run test:routing for opt-in local HTTP integration tests and documented release/image verification and Cloudflare cache invalidation. Authentication remains fixture-backed prototype behavior.",
+    ],
+  },
+  {
     date: "2026-12-10",
     title: "Correct base-path redirects",
     validation: "TypeScript and ESLint for the three changed route files passed. Verified installed Next.js redirect handling adds basePath. Local HTTP verification returned 307 with Location: /supplier/projects/ from /supplier/. Production verification remains pending.",

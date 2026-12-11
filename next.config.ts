@@ -5,6 +5,16 @@ const nextConfig: NextConfig = {
   output: "standalone",
   poweredByHeader: false,
   trailingSlash: true,
+  async redirects() {
+    return [
+      // Next adds basePath to both sides: repair URLs saved by older releases.
+      {
+        source: "/supplier/:path*",
+        destination: "/:path*/",
+        permanent: false,
+      },
+    ];
+  },
   experimental: {
     agentUpgrade: "security",
   },
