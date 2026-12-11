@@ -1,0 +1,11 @@
+.card {
+  background-color: var(--card);
+}
+
+.header {
+  background-color: #f3f6fb;
+}
+
+.content {
+  background-color: #f8fafc;
+}

@@ -86,7 +86,7 @@ export function groupCosts(
 export function costsForView(costs: readonly Cost[], view: "pending" | "history") {
   return costs.filter((cost) => view === "pending"
     ? cost.status === "pending_approval"
-    : cost.status !== "pending_approval");
+    : cost.status === "approved");
 }
 
 export type CostGroupFilters = {

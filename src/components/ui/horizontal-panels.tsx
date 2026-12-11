@@ -7,6 +7,7 @@ import styles from "./horizontal-panels.module.css";
 import { cn } from "@/lib/utils";
 
 const PanelContext = createContext<{
+  resizable: boolean;
   expanded: boolean;
   toggle: () => void;
   panelId: string;
@@ -24,14 +25,15 @@ export function HorizontalPanels({ children, panel, side, label, breakpoint = "l
   breakpoint?: "lg" | "xl";
   resizable?: boolean;
 }) {
+  const initialWidth = side === "left" ? 320 : 340;
   const [expanded, setExpanded] = useState(true);
   const panelId = useId();
   const containerRef = useRef<HTMLDivElement>(null);
-  const dragStartWidth = useRef(340);
-  const [panelWidth, setPanelWidth] = useState(340);
+  const dragStartWidth = useRef(initialWidth);
+  const [panelWidth, setPanelWidth] = useState(initialWidth);
   const [containerWidth, setContainerWidth] = useState(1000);
   const [dragging, setDragging] = useState(false);
-  const adjustable = resizable && side === "right" && breakpoint === "xl";
+  const adjustable = resizable && ((side === "right" && breakpoint === "xl") || (side === "left" && breakpoint === "lg"));
   useEffect(() => {
     if (!adjustable || !containerRef.current) return;
     const observer = new ResizeObserver(([entry]) => setContainerWidth(entry.contentRect.width));
@@ -51,10 +53,10 @@ export function HorizontalPanels({ children, panel, side, label, breakpoint = "l
   const panelNode = <div id={panelId} className={cn("min-w-0", breakpoint === "lg" ? "lg:overflow-hidden" : "xl:overflow-hidden", !expanded && (breakpoint === "lg" ? "lg:invisible lg:pointer-events-none" : "xl:invisible xl:pointer-events-none"))}>
     <div className={adjustable ? "w-full" : breakpoint === "lg" ? "lg:w-80" : "xl:w-[340px]"}>{panel}</div>
   </div>;
-  return <PanelContext.Provider value={{ expanded, toggle: () => setExpanded(value => !value), panelId, label, breakpoint, side }}>
-    <div ref={containerRef} data-resizable-panels={adjustable ? "" : undefined} style={adjustable ? { "--panel-width": `${visiblePanelWidth}px` } as CSSProperties : undefined} data-dragging={dragging || undefined} data-panel-state={expanded ? "expanded" : "collapsed"} className={cn("grid items-start gap-6 transition-[grid-template-columns,column-gap] duration-200 motion-reduce:transition-none", adjustable ? styles.panels : columns)}>
+  return <PanelContext.Provider value={{ resizable: adjustable, expanded, toggle: () => setExpanded(value => !value), panelId, label, breakpoint, side }}>
+    <div ref={containerRef} data-resizable-panels={adjustable ? "" : undefined} style={adjustable ? { "--panel-width": `${visiblePanelWidth}px` } as CSSProperties : undefined} data-dragging={dragging || undefined} data-panel-state={expanded ? "expanded" : "collapsed"} className={cn("grid items-start gap-6 transition-[grid-template-columns,column-gap] duration-200 motion-reduce:transition-none", adjustable ? side === "left" ? styles.leftPanels : styles.panels : columns)}>
       {left && panelNode}
-      <div className={cn("min-w-0", left ? "lg:col-start-2" : "xl:col-start-1")}>{children}</div>
+      <div className={cn("min-w-0", adjustable && left ? styles.main : left ? "lg:col-start-2" : "xl:col-start-1")}>{children}</div>
       {adjustable && <div
         role="separator"
         tabIndex={expanded ? 0 : -1}
@@ -77,14 +79,14 @@ export function HorizontalPanels({ children, panel, side, label, breakpoint = "l
           if (!event.currentTarget.hasPointerCapture(event.pointerId)) return;
           const bounds = containerRef.current?.getBoundingClientRect();
           if (!bounds) return;
-          if (event.clientX >= bounds.right - 24) {
+          if (left ? event.clientX <= bounds.left + 24 : event.clientX >= bounds.right - 24) {
             event.currentTarget.releasePointerCapture(event.pointerId);
             setDragging(false);
             setPanelWidth(dragStartWidth.current);
             setExpanded(false);
             return;
           }
-          resizePanel(bounds.right - event.clientX - 12);
+          resizePanel(left ? event.clientX - bounds.left - 12 : bounds.right - event.clientX - 12);
         }}
         onPointerUp={event => {
           if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
@@ -92,11 +94,11 @@ export function HorizontalPanels({ children, panel, side, label, breakpoint = "l
         }}
         onLostPointerCapture={() => setDragging(false)}
         onPointerCancel={() => setDragging(false)}
-        onDoubleClick={() => setPanelWidth(340)}
+        onDoubleClick={() => setPanelWidth(initialWidth)}
         onKeyDown={event => {
           const delta = event.shiftKey ? 40 : 16;
-          if (event.key === "ArrowLeft") resizePanel(visiblePanelWidth + delta);
-          else if (event.key === "ArrowRight") resizePanel(visiblePanelWidth - delta);
+          if (event.key === "ArrowLeft") resizePanel(visiblePanelWidth + (left ? -delta : delta));
+          else if (event.key === "ArrowRight") resizePanel(visiblePanelWidth + (left ? delta : -delta));
           else if (event.key === "Home") resizePanel(280);
           else if (event.key === "End") resizePanel(Number.MAX_SAFE_INTEGER);
           else return;
@@ -119,5 +121,5 @@ export function HorizontalPanelTrigger({ className }: { className?: string }) {
 
 export function HorizontalPanelContent({ children }: { children: ReactNode }) {
   const context = useContext(PanelContext);
-  return <div className={cn("min-w-0 transition-[padding] duration-200 motion-reduce:transition-none", context?.expanded && "lg:border-l lg:pl-6")}>{children}</div>;
+  return <div className={cn("min-w-0 transition-[padding] duration-200 motion-reduce:transition-none", context?.expanded && !context.resizable && "lg:border-l lg:pl-6")}>{children}</div>;
 }

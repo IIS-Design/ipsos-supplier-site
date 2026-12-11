@@ -10,10 +10,18 @@ import { Input } from "@/components/ui/input";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { groupCostApprovals } from "../approval-groups";
 import type { CostGroup } from "../cost-groups";
-import type { CostInvoice } from "@/types/cost";
+import type { Cost, CostInvoice } from "@/types/cost";
 import { money } from "./cost-event-card";
 
-export function CostApprovalDialog({ groups, processing, error, onCancel, onConfirm, mode = "approve", relatedGroups = [] }: {
+export type ApprovalEntity = {
+  billingEntity: string;
+  totals: { currency: string; amount: number }[];
+  projects: { id: string; projectId?: string; project?: { name: string }; records: (Pick<Cost, "id" | "currency" | "totalCost"> & { approval?: { invoiceNumber?: string } })[] }[];
+};
+
+export function CostApprovalDialog({ groups, processing, error, onCancel, onConfirm, mode = "approve", relatedGroups = [], approvalEntities, monthly = false }: {
+  approvalEntities?: ApprovalEntity[];
+  monthly?: boolean;
   relatedGroups?: CostGroup[];
   mode?: "approve" | "edit";
   groups: CostGroup[];
@@ -23,7 +31,7 @@ export function CostApprovalDialog({ groups, processing, error, onCancel, onConf
   onConfirm: (invoices: CostInvoice[]) => void;
 }) {
   const id = useId();
-  const entities = groupCostApprovals(groups);
+  const entities = approvalEntities ?? groupCostApprovals(groups);
   const [step, setStep] = useState(0);
   const [initialInvoices] = useState<Record<string, string>>(() => Object.fromEntries(entities.flatMap((entity, index) => entity.totals.map(total => {
     const values = [...new Set(entity.projects.flatMap(project => project.records).filter(cost => cost.currency === total.currency).map(cost => cost.approval?.invoiceNumber ?? ""))];
@@ -58,11 +66,11 @@ export function CostApprovalDialog({ groups, processing, error, onCancel, onConf
         <header className="space-y-2">
           <div className="-mt-3 flex min-h-9 flex-wrap items-center gap-x-4 gap-y-1 pr-8">
             <DialogTitle className="text-lg font-semibold">{mode === "edit" ? "Edit invoice numbers" : "Approve costs"}</DialogTitle>
-        <nav aria-label="Billing entity navigation" className="flex h-9 items-center gap-2">
+        {entities.length > 1 && <nav aria-label="Billing entity navigation" className="flex h-9 items-center gap-2">
           <Button type="button" variant="ghost" className="size-8 shrink-0 p-0" aria-label="Previous billing entity" disabled={processing || step === 0} onClick={() => setStep(step - 1)}><ArrowLeft aria-hidden="true" className="size-4" /></Button>
           <p aria-live="polite" aria-atomic="true" className="whitespace-nowrap text-xs text-muted-foreground">Billing Entity {step + 1} of {entities.length}</p>
           <Button type="button" variant="ghost" className="size-8 shrink-0 p-0" aria-label="Next billing entity" disabled={processing || last} onClick={() => setStep(step + 1)}><ArrowRight aria-hidden="true" className="size-4" /></Button>
-        </nav>
+        </nav>}
           </div>
         </header>
         <section aria-label="Current billing entity" className="space-y-3">
@@ -72,7 +80,7 @@ export function CostApprovalDialog({ groups, processing, error, onCancel, onConf
           <div className="space-y-3">{current.totals.map(total => {
             const key = JSON.stringify([step, total.currency]);
             const ownProjects = current.projects.map(project => ({ ...project, records: project.records.filter(cost => cost.currency === total.currency) })).filter(project => project.records.length > 0);
-            const related = mode === "edit" ? relatedInvoiceProjects(groups[0], relatedGroups, total.currency) : [];
+            const related = mode === "edit" && groups[0] ? relatedInvoiceProjects(groups[0], relatedGroups, total.currency) : [];
             const hasRelated = related.some(project => project.id !== groups[0].id);
             const currencyProjects = applyRelated[key] ? related : ownProjects;
             const amount = currencyProjects.flatMap(project => project.records).reduce((sum, cost) => sum + cost.totalCost, 0);
@@ -87,10 +95,13 @@ export function CostApprovalDialog({ groups, processing, error, onCancel, onConf
               <span>Apply to all {related.length} related survey events <span className="text-muted-foreground">({total.currency})</span></span>
             </label>}
             <details key={`${key}-${Boolean(applyRelated[key])}`} open={applyRelated[key] || undefined} className="pt-1 text-sm">
-              <summary>{currencyProjects.length} selected survey event(s) · {currencyProjects.reduce((sum, project) => sum + project.records.length, 0)} cost entries<span className="sr-only"> for {total.currency}</span></summary>
+              <summary>{currencyProjects.length} selected {monthly ? `billing ${currencyProjects.length === 1 ? "period" : "periods"}` : "survey event(s)"}{!monthly && <> · {currencyProjects.reduce((sum, project) => sum + project.records.length, 0)} cost entries</>}<span className="sr-only"> for {total.currency}</span></summary>
               <ul className="mt-2 max-h-48 space-y-3 overflow-y-auto">{currencyProjects.map(project => <li className="wrap-break-word" key={project.id}>
-                <p className="font-medium">{project.project?.name || project.projectId || "Unavailable survey event"}</p>
-                <ul className="mt-1 space-y-1 text-xs text-muted-foreground">{project.records.map((cost, index) => <li key={cost.id} className="flex flex-wrap justify-between gap-2"><span>Cost entry {index + 1}</span><span className="tabular-nums">{money(cost.totalCost, cost.currency)}</span></li>)}</ul>
+                {monthly ? <div className="flex items-center justify-between gap-3 text-sm">
+                  <span className="font-medium">{project.project?.name}</span>
+                  <span className="shrink-0 tabular-nums">{money(project.records.reduce((sum, cost) => sum + cost.totalCost, 0), total.currency)}</span>
+                </div> : <><p className="font-medium">{project.project?.name || project.projectId || "Unavailable survey event"}</p>
+                <ul className="mt-1 space-y-1 text-xs text-muted-foreground">{project.records.map((cost, index) => <li key={cost.id} className="flex flex-wrap justify-between gap-2"><span>Cost entry {index + 1}</span><span className="tabular-nums">{money(cost.totalCost, cost.currency)}</span></li>)}</ul></>}
               </li>)}</ul>
             </details>
           </div>;

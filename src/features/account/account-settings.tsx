@@ -1,5 +1,6 @@
 "use client";
 
+import { StatusMessage } from "@/components/ui/status-message";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
@@ -41,7 +42,7 @@ function PersonalInformation({ user, onDirtyChange }: { user: User; onDirtyChang
   return (
     <form aria-busy={isSubmitting} className="max-w-3xl space-y-5" noValidate onSubmit={submit}>
       {error ? <FieldError>{error}</FieldError> : null}
-      {success ? <p className="rounded-md border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-900" role="status">{success}</p> : null}
+      {success ? <StatusMessage>{success}</StatusMessage> : null}
       {([{ name: "firstName", label: "First Name", autoComplete: "given-name" }, { name: "lastName", label: "Last Name", autoComplete: "family-name" }, { name: "email", label: "Email Address", autoComplete: "email" }] as const).map(field => (
         <div className="space-y-2" key={field.name}>
           <label className="text-muted-foreground block text-sm font-medium" htmlFor={`account-${field.name}`}>{field.label}</label>
@@ -92,7 +93,7 @@ export function AccountSettings({ user: initialUser }: { user: User }) {
     if (dirty) setPendingTab(value); else setTab(value);
   };
   return <SettingsLayout navigation={<SettingsSectionNavigation title="Account Settings" sections={[{ id: "personal", label: "Personal Information", Icon: UserIcon }, { id: "security", label: "Security", Icon: Shield }]} activeSection={tab} onSelect={selectSection} />}>
-    <section className="space-y-8">
+    <section className="space-y-6">
       <header className="space-y-2">
         <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
         <nav aria-label="Breadcrumb"><ol className="flex flex-wrap items-center gap-2 text-sm"><li><Link aria-label="Home" href="/projects"><Home aria-hidden="true" className="size-4" /></Link></li><li aria-hidden="true"><ChevronRight className="size-4 text-muted-foreground" /></li><li><span className="text-muted-foreground">Account Settings</span></li><li aria-hidden="true"><ChevronRight className="size-4 text-muted-foreground" /></li><li aria-current="page">{title}</li></ol></nav>

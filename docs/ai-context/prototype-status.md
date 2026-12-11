@@ -1,5 +1,15 @@
 # Prototype status
 
+## Current UI baseline — December 11, 2026
+
+For the current delivered behavior, read [Costs/Monthly Billing handoff](costs-monthly-billing-continuation.md)
+and [shared UI baseline](design-system.md#current-ui-baseline--december-11-2026).
+These supersede historical entries below about the empty Monthly Billing shell, gradient headers,
+unpaginated lists, rejected Costs History, red numeric Tools badge and dashboard project-cost list.
+The dashboard now uses Pending Approval summaries; Monthly Billing is a complete local mock workflow.
+Final browser/responsive, resize and multi-download checks remain pending; no live finance integration.
+
+
 Verified against source on 2026-10-23. Read [handoff.md](handoff.md) first.
 This document records implemented behavior, not a delivery plan. `Complete` in
 [feature-status.md](feature-status.md) means complete within the current mock slice,

@@ -16,7 +16,7 @@ export async function SettingsPage({ section }: { section: SettingsSection }) {
   const supplier = await getSupplier(actor.supplierId);
   if (!supplier) notFound();
   const label = settingsLabels[section];
-  return <div className="space-y-8">
+  return <div className="space-y-6">
     <header className="space-y-2"><h1 className="text-2xl font-semibold tracking-tight">{label}</h1><nav aria-label="Breadcrumb"><ol className="flex flex-wrap items-center gap-2 text-sm"><li><Link aria-label="Home" href="/projects"><Home aria-hidden="true" className="size-4" /></Link></li><li aria-hidden="true"><ChevronRight className="size-4 text-muted-foreground" /></li><li><Link className="text-muted-foreground hover:text-foreground" href="/settings">Settings</Link></li><li aria-hidden="true"><ChevronRight className="size-4 text-muted-foreground" /></li><li aria-current="page">{label}</li></ol></nav></header>
     {section === "users" ? (
       <>

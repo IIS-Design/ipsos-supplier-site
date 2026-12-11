@@ -1,3 +1,4 @@
+import { monthlyBillingPreview } from "@/features/monthly-billing/monthly-billing-scenarios";
 import { PrototypeActivityPreview } from "@/components/prototype-state";
 import { ProjectsWorkspace } from "@/features/projects/components/activity-panel";
 import { ProjectsExplorer } from "@/features/projects/components/projects-explorer";
@@ -22,7 +23,7 @@ export default async function ProjectsRoute() {
   return (
     <ProjectsWorkspace
       reports={<PrototypeActivityPreview module="Reports" emptyContent={<RecentReportsWidget reports={[]} projects={projects} subsamples={subsamples} />}><RecentReportsWidget reports={reports} projects={projects} subsamples={subsamples} /></PrototypeActivityPreview>}
-      costs={<PrototypeActivityPreview module="Costs" emptyContent={<PendingCostApprovalsWidget costs={[]} projects={projects} subsamples={subsamples} />}><PendingCostApprovalsWidget costs={costs} projects={projects} subsamples={subsamples} /></PrototypeActivityPreview>}
+      costs={<PrototypeActivityPreview module="Costs" emptyContent={<PendingCostApprovalsWidget monthlyRecords={[]} costs={[]} projects={projects} subsamples={subsamples} />}><PendingCostApprovalsWidget monthlyRecords={monthlyBillingPreview} costs={costs} projects={projects} subsamples={subsamples} /></PrototypeActivityPreview>}
     >
       <ProjectsExplorer projects={projects} subsamples={subsamples} />
     </ProjectsWorkspace>

@@ -1,9 +1,12 @@
 "use client";
 
+import { ClearFiltersButton } from "@/components/ui/clear-filters-button";
+import { EmptyState } from "@/components/ui/empty-state";
+import { ExpandCollapseControls } from "@/components/ui/expand-collapse-controls";
 import { formatSubsampleId } from "@/lib/subsample-id";
 
 import { useMemo, useState } from "react";
-import { ChevronDown, ChevronRight, Search, SlidersHorizontal } from "lucide-react";
+import { Search, SlidersHorizontal } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { HorizontalPanelTrigger } from "@/components/ui/horizontal-panels";
 import { Button } from "@/components/ui/button";
@@ -29,7 +32,7 @@ import { subsampleLanguages } from "@/types/subsample";
 import type { Subsample } from "@/types/subsample";
 import { ProjectGroup } from "./project-group";
 import { CountryFlag } from "@/components/ui/country-flag";
-import styles from "@/components/ui/surface-gradient.module.css";
+import styles from "@/components/ui/grouped-surface.module.css";
 
 
 
@@ -144,7 +147,7 @@ export function ProjectsExplorer({
   });
   const expandMatching = (open: boolean) => setExpandedIds((current) => {
     const next = new Set(current);
-    for (const { project } of visibleProjects) {
+    for (const { project } of pageProjects) {
       if (open) next.add(project.id);
       else next.delete(project.id);
     }
@@ -248,8 +251,7 @@ export function ProjectsExplorer({
           {visibleProjects.length === 1 ? "project" : "projects"}
         </p>
         <div className="flex flex-wrap items-center gap-1">
-          <Button disabled={!visibleProjects.length || visibleProjects.every(({ project }) => expandedIds.has(project.id))} className="h-7 gap-1 px-2 text-xs [&_svg]:size-3" onClick={() => expandMatching(true)} size="sm" type="button" variant="ghost"><ChevronRight aria-hidden="true" className="size-4" />Expand All</Button>
-          <Button disabled={!visibleProjects.some(({ project }) => expandedIds.has(project.id))} className="h-7 gap-1 px-2 text-xs [&_svg]:size-3" onClick={() => expandMatching(false)} size="sm" type="button" variant="ghost"><ChevronDown aria-hidden="true" className="size-4" />Collapse All</Button>
+          <ExpandCollapseControls canExpand={pageProjects.some(({ project }) => !expandedIds.has(project.id))} canCollapse={pageProjects.some(({ project }) => expandedIds.has(project.id))} onExpand={() => expandMatching(true)} onCollapse={() => expandMatching(false)} />
         </div>
       </div>
 
@@ -260,35 +262,11 @@ export function ProjectsExplorer({
       ) : null}
 
       {projects.length === 0 ? (
-        <div className="rounded-md border bg-white px-5 py-10 text-center">
-          <p className="text-lg font-medium">No projects available</p>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Projects you participate in will appear here.
-          </p>
-        </div>
+        <EmptyState title="No projects available" description="Projects you participate in will appear here." />
       ) : visibleProjects.length === 0 ? (
-        <div className="rounded-md border bg-white px-5 py-10 text-center">
-          <p className="text-lg font-medium">
-            {hasActiveFilters
-              ? "No projects match these filters"
-              : "No projects available"}
-          </p>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {hasActiveFilters
-              ? "Try changing your search or filter selections."
-              : "Projects in this view will appear here when available."}
-          </p>
-          {hasActiveFilters ? (
-            <Button
-              className="mt-4"
-              onClick={clearFilters}
-              size="sm"
-              variant="outline"
-            >
-              Clear Filters
-            </Button>
-          ) : null}
-        </div>
+        <EmptyState title={hasActiveFilters ? "No projects match these filters" : "No projects available"} description={hasActiveFilters ? "Try changing your search or filter selections." : "Projects in this view will appear here when available."}>
+          {hasActiveFilters && <ClearFiltersButton onClick={clearFilters} variant="outline" />}
+        </EmptyState>
       ) : (
         <ul aria-label="Projects" className="space-y-2">
           {pageProjects.map(({ project, subsamples }) => (

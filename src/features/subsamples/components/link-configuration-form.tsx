@@ -1,5 +1,6 @@
 "use client";
 
+import { Textarea } from "@/components/ui/textarea";
 import { useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
@@ -98,7 +99,7 @@ export function LinkConfigurationForm({ section, projectId, subsampleId, initial
           </div>
           <div className="space-y-1.5">
             <label htmlFor="s2s-pixel" className="text-muted-foreground text-sm font-medium">Pixel HTML</label>
-            <textarea id="s2s-pixel" className="min-h-24 w-full rounded-md border bg-background p-3 text-sm read-only:bg-muted/40" readOnly={draft.inherited} value={values.pixel ?? ""} onChange={event => edit("pixel", event.target.value)} placeholder="Insert your code here…" aria-invalid={Boolean(errors.pixel)} aria-describedby={errors.pixel ? "s2s-pixel-error" : undefined} />
+            <Textarea id="s2s-pixel" readOnly={draft.inherited} value={values.pixel ?? ""} onChange={event => edit("pixel", event.target.value)} placeholder="Insert your code here…" aria-invalid={Boolean(errors.pixel)} aria-describedby={errors.pixel ? "s2s-pixel-error" : undefined} />
             {errors.pixel && <p id="s2s-pixel-error" role="alert" className="text-sm text-rose-800">{errors.pixel}</p>}
           </div>
         </>}

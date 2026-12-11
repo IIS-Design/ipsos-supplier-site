@@ -1,5 +1,6 @@
 "use client";
 
+import { StatusMessage } from "@/components/ui/status-message";
 import { IntegrationIntro } from "./integration-help";
 import { redirectLabels, endpointLabels, redirectNotes, endpointNotes } from "../integration-model";
 
@@ -47,8 +48,8 @@ export function SettingsForm({ section, initialValues }: { section: EditableSett
     return <div key={path} className="space-y-1.5"><label className="text-muted-foreground" htmlFor={path}>{label}</label><Input {...register(path)} id={path} placeholder={placeholder} aria-invalid={!!fieldError} aria-describedby={[note && `${path}-note`, fieldError && `${path}-error`].filter(Boolean).join(" ") || undefined} />{note && <p id={`${path}-note`} className="text-xs text-muted-foreground">{note}</p>}<FieldError id={`${path}-error`} message={fieldError} /></div>;
   }
   return <form onSubmit={save} noValidate aria-busy={isSubmitting} className="space-y-6">
-    {error && <p role="alert" className="text-destructive">{error}</p>}
-    {success && <p role="status" className="text-emerald-800">Settings saved successfully.</p>}
+    {error && <StatusMessage variant="error">{error}</StatusMessage>}
+    {success && <StatusMessage>Settings saved successfully.</StatusMessage>}
     <fieldset disabled={isSubmitting} className="space-y-6">
       <legend className="sr-only">Edit supplier settings</legend>
       {section === "organization" && <>

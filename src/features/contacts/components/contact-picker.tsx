@@ -1,5 +1,6 @@
 "use client";
 
+import { FilterTrigger } from "@/components/ui/filter-trigger";
 import { useId, useState } from "react";
 import { ChevronsUpDown, Plus, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -35,7 +36,7 @@ export function ContactPicker({ value, options, onChange, allowEmail = false, di
     setQuery(""); setError("");
   }
   return <div className="space-y-3">
-    <Popover><PopoverTrigger asChild><Button aria-label="Select contacts" disabled={disabled} variant="outline" type="button" className="w-full justify-between font-normal"><span className="truncate">{value.length ? `${value.length} contact${value.length === 1 ? "" : "s"} selected` : "Select contacts"}</span><ChevronsUpDown aria-hidden="true" className="size-4 shrink-0" /></Button></PopoverTrigger><PopoverContent align="start" className="w-96 max-w-[calc(100vw-2rem)] p-3">
+    <Popover><PopoverTrigger asChild><FilterTrigger aria-label="Select contacts" disabled={disabled} variant="outline" type="button" className="w-full justify-between font-normal"><span className="truncate">{value.length ? `${value.length} contact${value.length === 1 ? "" : "s"} selected` : "Select contacts"}</span><ChevronsUpDown aria-hidden="true" className="size-4 shrink-0" /></FilterTrigger></PopoverTrigger><PopoverContent align="start" className="w-96 max-w-[calc(100vw-2rem)] p-3">
       <Input aria-label={allowEmail ? "Search users or enter an email address" : "Search contacts"} placeholder={allowEmail ? "Search users or enter an email…" : "Search contacts…"} value={query} onChange={event => { setQuery(event.target.value); setError(""); }} onKeyDown={event => { if (event.key === "Enter") { event.preventDefault(); if (allowEmail) addEmail(); } }} aria-invalid={!!error} aria-describedby={error ? `${id}-error` : undefined} />
       <div className="mt-2 max-h-60 space-y-1 overflow-y-auto" role="group" aria-label="Available contacts">{available.map(contact => <label key={contact.id} className="flex min-h-11 cursor-pointer items-center gap-2 rounded-md p-2 hover:bg-muted focus-within:ring-2 focus-within:ring-ring"><Checkbox disabled={disabled} checked={selected.has(contact.email.toLowerCase())} onCheckedChange={() => toggle(contact)} /><span className="min-w-0 wrap-break-word">{contact.name ? `${contact.name} (${contact.email})` : contact.email}</span></label>)}{!available.length && <p className="p-2 text-sm text-muted-foreground">No contacts match your search.</p>}</div>
       {allowEmail && <Button type="button" variant="ghost" className="mt-2 w-full justify-start" onClick={addEmail} disabled={disabled || !query.trim()}><Plus aria-hidden="true" className="size-4" />Add email address</Button>}

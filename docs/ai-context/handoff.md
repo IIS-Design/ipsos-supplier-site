@@ -1,5 +1,15 @@
 # AI handoff - read first
 
+## Current UI baseline — December 11, 2026
+
+For the current delivered behavior, read [Costs/Monthly Billing handoff](costs-monthly-billing-continuation.md)
+and [shared UI baseline](design-system.md#current-ui-baseline--december-11-2026).
+These supersede historical entries below about the empty Monthly Billing shell, gradient headers,
+unpaginated lists, rejected Costs History, red numeric Tools badge and dashboard project-cost list.
+The dashboard now uses Pending Approval summaries; Monthly Billing is a complete local mock workflow.
+Final browser/responsive, resize and multi-download checks remain pending; no live finance integration.
+
+
 ## Costs and Monthly Billing update December 9 2026
 
 Read [Costs and Monthly Billing continuation](costs-monthly-billing-continuation.md)

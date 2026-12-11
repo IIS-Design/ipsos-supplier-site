@@ -37,7 +37,7 @@ export function SubsampleWorkspaceShell({
   subsamples: Subsample[];
 }) {
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <Breadcrumb>
         <BreadcrumbList>
           <BreadcrumbItem>
@@ -72,7 +72,7 @@ export function SubsampleWorkspaceShell({
         </BreadcrumbList>
       </Breadcrumb>
 
-      <HorizontalPanels side="left" label="Project" panel={<ProjectContextPanel project={project} subsample={subsample} subsamples={subsamples} />}>
+      <HorizontalPanels resizable side="left" label="Project" panel={<ProjectContextPanel project={project} subsample={subsample} subsamples={subsamples} />}>
         <HorizontalPanelContent>
         <section
           aria-labelledby={subsample ? "subsample-name-heading" : "all-subsamples-heading"}

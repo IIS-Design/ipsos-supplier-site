@@ -98,11 +98,11 @@ test("unresolved subsamples and projects keep all costs without merging unrelate
   assert.deepEqual(groups.flatMap((group) => group.records), orphanRecords);
 });
 
-test("pending and history preserve individual record statuses and date filters retain siblings", () => {
+test("history includes only approved records and date filters retain siblings", () => {
   const approved = cost("approved", records[0].scope, { status: "approved", approval: { status: "approved", decidedAt: "2026-11-10T10:00:00Z", decidedByUserId: "user" } as Cost["approval"] });
   const rejected = cost("rejected", records[1].scope, { status: "rejected", publishedAt: "2026-10-05T10:00:00Z" });
   assert.equal(costsForView([...records, approved, rejected], "pending").length, 4);
-  assert.deepEqual(costsForView([...records, approved, rejected], "history").map((record) => record.status), ["approved", "rejected"]);
+  assert.deepEqual(costsForView([...records, approved, rejected], "history").map((record) => record.status), ["approved"]);
   const groups = groupCosts([approved, rejected], [project], subsamples);
   assert.equal(filterCostGroups(groups, { status: "approved", dateFrom: "2026-11-01", dateTo: "2026-11-30" })[0].records.length, 2);
   assert.deepEqual(filterCostGroups(groups, { dateFrom: "2026-12-01", dateTo: "2026-11-01" }), []);

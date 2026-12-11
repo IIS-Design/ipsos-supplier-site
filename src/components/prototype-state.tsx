@@ -7,6 +7,8 @@ import { Button } from "@/components/ui/button";
 type ActivityModule = "Reports" | "Costs";
 type ActivityEmpty = Record<ActivityModule, boolean>;
 type PrototypeState = {
+  monthlyBillingRevision: number;
+  restoreMonthlyBilling: () => void;
   scenario: string;
   setScenario: (scenario: string) => void;
   empty: boolean;
@@ -14,18 +16,23 @@ type PrototypeState = {
   activityEmpty: ActivityEmpty;
   setActivityEmpty: (module: ActivityModule, empty: boolean) => void;
 };
-const PrototypeContext = createContext<PrototypeState>({ scenario: "", setScenario: () => {}, empty: false, setEmpty: () => {}, activityEmpty: { Reports: false, Costs: false }, setActivityEmpty: () => {} });
+const PrototypeContext = createContext<PrototypeState>({ monthlyBillingRevision: 0, restoreMonthlyBilling: () => {}, scenario: "", setScenario: () => {}, empty: false, setEmpty: () => {}, activityEmpty: { Reports: false, Costs: false }, setActivityEmpty: () => {} });
 
 /** Page-scoped preview state. No storage, requests or fixture mutations. */
 export function PrototypeStateProvider({ children }: { children: ReactNode }) {
   const pathname = usePathname();
+  const [monthlyBillingRevision, setMonthlyBillingRevision] = useState(0);
+  const restoreMonthlyBilling = () => {
+    setMonthlyBillingRevision(value => value + 1);
+    setScenario("");
+  };
   const [scenarioState, setScenarioState] = useState({ pathname, value: "" });
   const scenario = scenarioState.pathname === pathname ? scenarioState.value : "";
   const setScenario = (value: string) => setScenarioState({ pathname, value });
   const [empty, setEmpty] = useState(false);
   const [activityEmpty, setActivity] = useState<ActivityEmpty>({ Reports: false, Costs: false });
   const setActivityEmpty = (module: ActivityModule, empty: boolean) => setActivity(current => ({ ...current, [module]: empty }));
-  return <PrototypeContext.Provider value={{ scenario, setScenario, empty, setEmpty, activityEmpty, setActivityEmpty }}>{children}</PrototypeContext.Provider>;
+  return <PrototypeContext.Provider value={{ monthlyBillingRevision, restoreMonthlyBilling, scenario, setScenario, empty, setEmpty, activityEmpty, setActivityEmpty }}>{children}</PrototypeContext.Provider>;
 }
 
 export function usePrototypeState() { return useContext(PrototypeContext); }

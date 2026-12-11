@@ -1,5 +1,15 @@
 # Prototype messaging
 
+## Current UI baseline — December 11, 2026
+
+For the current delivered behavior, read [Costs/Monthly Billing handoff](costs-monthly-billing-continuation.md)
+and [shared UI baseline](design-system.md#current-ui-baseline--december-11-2026).
+These supersede historical entries below about the empty Monthly Billing shell, gradient headers,
+unpaginated lists, rejected Costs History, red numeric Tools badge and dashboard project-cost list.
+The dashboard now uses Pending Approval summaries; Monthly Billing is a complete local mock workflow.
+Final browser/responsive, resize and multi-download checks remain pending; no live finance integration.
+
+
 Prototype Tools is task-oriented. UI content contains useful page-specific actions,
 not repository, storage, persistence or implementation explanations. Operational
 errors/success and production-style email copy remain separate.

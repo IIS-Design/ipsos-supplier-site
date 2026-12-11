@@ -5,7 +5,7 @@ import type { Project } from "@/types/project";
 import type { Subsample } from "@/types/subsample";
 import { ProjectExpansion } from "./project-expansion";
 import { ProjectRow } from "./project-row";
-import styles from "@/components/ui/surface-gradient.module.css";
+import styles from "@/components/ui/grouped-surface.module.css";
 
 export function ProjectGroup({
   project,
@@ -19,11 +19,11 @@ export function ProjectGroup({
   onOpenChange: (open: boolean) => void;
 }) {
   return (
-    <li className={`${styles.card} rounded-md border border-border px-2 py-1`}>
+    <li className={`${styles.card} rounded-md border border-border`}>
       <Collapsible onOpenChange={onOpenChange} open={open}>
-        <ProjectRow expanded={open} project={project} subsamples={subsamples} />
-        <CollapsibleContent>
-          <div className="pb-2 pl-8 pr-1">
+        <div className={`${styles.header} rounded-t-md px-2 py-1 ${open ? "" : "rounded-b-md"}`}><ProjectRow expanded={open} project={project} subsamples={subsamples} /></div>
+        <CollapsibleContent className={`${styles.content} rounded-b-md border-t border-border/60`}>
+          <div className="py-2 pl-8 pr-2">
             <ProjectExpansion subsamples={subsamples} />
           </div>
         </CollapsibleContent>

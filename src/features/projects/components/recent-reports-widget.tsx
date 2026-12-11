@@ -2,7 +2,7 @@ import { ReportStatusIcon } from "@/features/reports/components/report-status-ic
 import { ReportAction } from "./report-action";
 import Link from "next/link";
 import {
-  UserRound,
+  Plus,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -36,11 +36,11 @@ export function RecentReportsWidget({ reports, projects, subsamples }: { reports
         <CardTitle>
           <h2 className="text-base font-semibold">Recent Reports</h2>
         </CardTitle>
-          <Button asChild size="xs" variant="outline"><Link href="/reports">View All</Link></Button>
+          <Button asChild size="xs" variant="outline" className="gap-1"><Link href="/reports/create"><Plus aria-hidden="true" className="size-3" />Create Report</Link></Button>
         </div>
-        {reports.length > 0 && <p className="text-xs text-muted-foreground">Showing {recentReports.length} of {reports.length} reports{failed > 0 && <> - <Link href="/reports" className="font-medium text-destructive underline-offset-4 hover:underline">{failed} Failed</Link></>}</p>}
+
       </CardHeader>
-      <CardContent className="space-y-3 px-2 pb-3 pt-1">
+      <CardContent className="px-2 py-0">
         {recentReports.length === 0 ? (
           <div className="py-5 text-center">
             <p className="text-lg font-medium">{reports.length ? "No non-failed reports available" : "No reports yet"}</p>
@@ -49,7 +49,7 @@ export function RecentReportsWidget({ reports, projects, subsamples }: { reports
             </p>
           </div>
         ) : (
-          <ul aria-label="Recent Reports" className="space-y-1">
+          <ul aria-label="Recent Reports" className="space-y-2">
             {recentReports.map((report) => {
               return (
                 <li key={report.id} className="rounded-md border border-border/60 bg-white px-2 py-2">
@@ -67,10 +67,11 @@ export function RecentReportsWidget({ reports, projects, subsamples }: { reports
             })}
           </ul>
         )}
-        <Button asChild className="gap-1 px-2 [&_svg]:size-3" size="xs" variant="outline">
-          <Link href="/reports/create"><UserRound aria-hidden="true" className="size-3" />Create New Report</Link>
-        </Button>
       </CardContent>
+      <div className="space-y-3 px-2 pt-3 pb-2.5">
+        {reports.length > 0 && <p className="text-xs text-muted-foreground">Showing {recentReports.length} of {reports.length} reports{failed > 0 && <> - <Link href="/reports" className="font-medium text-destructive underline-offset-4 hover:underline">{failed} Failed</Link></>}</p>}
+        <Button asChild size="sm" variant="outline"><Link href="/reports">View All</Link></Button>
+      </div>
 
     </Card>
   );

@@ -1,83 +1,31 @@
 import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import { costsForView, groupCosts } from "@/features/costs/cost-groups";
-import { getCostBreakdown } from "@/features/costs/cost-breakdown";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import type { Cost } from "@/types/cost";
 import type { Project } from "@/types/project";
 import type { Subsample } from "@/types/subsample";
+import type { MonthlyBillingRecord } from "@/features/monthly-billing/monthly-billing-scenarios";
 
-type PendingCostApprovalsWidgetProps = {
-  costs: Cost[];
-  projects: Project[];
-  subsamples: Subsample[];
-};
-
-function formatCurrency(amount: number, currency: string): string {
-  return new Intl.NumberFormat("en", {
-    style: "currency",
-    currency,
-    maximumFractionDigits: 2,
-  }).format(amount);
-}
-
-export function PendingCostApprovalsWidget({
-  costs,
-  projects,
-  subsamples,
-}: PendingCostApprovalsWidgetProps) {
-  const pendingGroups = groupCosts(costsForView(costs, "pending"), projects, subsamples);
-
-  return (
-    <Card className="gap-0 rounded-none border-0 bg-transparent py-0 shadow-none">
-      <CardHeader className="gap-1 px-2 pb-2 pt-2">
-        <CardTitle>
-          <h2 className="flex flex-wrap items-center gap-1.5 text-base font-semibold">
-            <Badge className="border-orange-200 bg-orange-50 text-base font-semibold text-orange-900" variant="outline">{pendingGroups.length}</Badge>
-            <span>Pending Approvals</span>
-          </h2>
-        </CardTitle>
-        {pendingGroups.length > 0 && <p className="text-xs text-muted-foreground">Showing {Math.min(10, pendingGroups.length)} of {pendingGroups.length} pending events</p>}
-      </CardHeader>
-      <CardContent className="px-2 py-0">
-        {pendingGroups.length === 0 ? (
-          <div className="py-5 text-center">
-            <p className="text-lg font-medium">No costs are pending approval</p>
-            <p className="mt-1 text-sm text-muted-foreground">
-              New pending cost items will appear here.
-            </p>
-          </div>
-        ) : (
-          <ul aria-label="Pending cost approvals" className="space-y-1 pb-2">
-            {pendingGroups.slice(0, 10).map((group) => (
-              <li key={group.id} className="rounded-md border border-border/60 bg-white px-2 py-2">
-                <div className="flex items-center justify-between gap-2">
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium leading-5" title={group.project?.name ?? "Unavailable survey event"}>
-                      <Link href="/costs" className="hover:text-primary hover:underline underline-offset-4">{group.project?.name ?? "Unavailable survey event"}</Link>
-                    </p>
-                    <p className="mt-0.5 text-sm leading-5 text-muted-foreground">
-                      {group.subsamples.length} {group.subsamples.length === 1 ? "subsample" : "subsamples"} · {group.records.length} cost {group.records.length === 1 ? "entry" : "entries"}
-                    </p>
-                  </div>
-                  <div className="shrink-0 text-right text-sm font-semibold tabular-nums">
-                    {getCostBreakdown(group.records).map(total => <p key={total.currency}>{formatCurrency(total.total, total.currency)} <span className="text-xs font-normal">{total.currency}</span></p>)}
-                  </div>
-                </div>
-              </li>
-            ))}
-          </ul>
-        )}
-      </CardContent>
-      <div className="px-2 py-2.5">
-        <Button asChild size="sm" variant="success"><Link href="/costs">Review All Costs</Link></Button>
-      </div>
-    </Card>
-  );
+export function PendingCostApprovalsWidget({ costs, projects, subsamples, monthlyRecords }: {
+  costs: Cost[]; projects: Project[]; subsamples: Subsample[]; monthlyRecords: readonly MonthlyBillingRecord[];
+}) {
+  const costCount = groupCosts(costsForView(costs, "pending"), projects, subsamples).length;
+  const monthlyCount = monthlyRecords.filter(record => record.status === "pending").length;
+  const sections = [
+    { title: "Costs", count: costCount, href: "/costs", action: "Review Costs" },
+    { title: "Monthly Billing", count: monthlyCount, href: "/monthly-billing?period=all", action: "Review Monthly Billing" },
+  ];
+  return <section aria-label="Pending approvals" className="space-y-3 px-2 py-2">
+    {sections.map(section => <section key={section.title} aria-label={section.title} className="space-y-3 rounded-md border bg-card p-4">
+      <h2 className="text-sm font-semibold">{section.title}</h2>
+      {section.count > 0 ? <>
+        <p className="flex flex-wrap items-baseline gap-x-2 gap-y-1"><span className="text-3xl font-semibold tabular-nums text-primary">{section.count}</span><span className="text-sm text-muted-foreground">pending {section.count === 1 ? "approval" : "approvals"}</span></p>
+        <Button asChild size="sm" variant="default" className="w-full justify-between"><Link href={section.href}>{section.action}<ArrowRight aria-hidden="true" className="size-4" /></Link></Button>
+      </> : <>
+        <p className="text-sm text-muted-foreground">No pending approvals</p>
+        <Link href={section.href} className="inline-flex min-h-9 items-center gap-2 text-sm text-primary underline-offset-4 hover:underline">View {section.title}<ArrowRight aria-hidden="true" className="size-4" /></Link>
+      </>}
+    </section>)}
+  </section>;
 }

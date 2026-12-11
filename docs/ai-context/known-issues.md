@@ -1,5 +1,15 @@
 # Known issues
 
+## Current UI baseline — December 11, 2026
+
+For the current delivered behavior, read [Costs/Monthly Billing handoff](costs-monthly-billing-continuation.md)
+and [shared UI baseline](design-system.md#current-ui-baseline--december-11-2026).
+These supersede historical entries below about the empty Monthly Billing shell, gradient headers,
+unpaginated lists, rejected Costs History, red numeric Tools badge and dashboard project-cost list.
+The dashboard now uses Pending Approval summaries; Monthly Billing is a complete local mock workflow.
+Final browser/responsive, resize and multi-download checks remain pending; no live finance integration.
+
+
 Source review: 2026-10-22. Open items only. This is not a feature roadmap. Working
 prototype slices and absent integrations are distinguished in [prototype-status.md](prototype-status.md).
 Severity reflects operational impact, not implementation complexity.
@@ -48,8 +58,8 @@ labels, focus styling, role/status feedback and Radix primitives are not proof o
 - Report creation never advances beyond queued automatically. Existing Executing,
   Finished and Error entries are fixtures. Failed report rows have no retry action;
   report results are a static synthetic CSV, not generated from selected parameters.
-- Reports and Pending Costs module lists render all supplied records; Projects Activity
-  widgets cap their lists at 10. Projects and Costs History are paginated. Large-dataset performance beyond the synthetic fixtures remains
+- Reports, both Costs tabs and Monthly Billing entities use client-side 10/20/50 pagination.
+  Dashboard Reports shows five items; Pending Approval uses count/action summaries. Large-dataset performance beyond the synthetic fixtures remains
   unverified, not a measured regression.
 - One-supplier fixtures do not prove tenant isolation comprehensively. Repository
   and API ownership checks exist; tests cover selected foreign-actor/path failures.

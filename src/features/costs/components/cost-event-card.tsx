@@ -1,12 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import styles from "@/components/ui/surface-gradient.module.css";
+import styles from "@/components/ui/grouped-surface.module.css";
 import { getCostBreakdown } from "@/features/costs/cost-breakdown";
 import { formatSubsampleId } from "@/lib/subsample-id";
 
 import { ChevronDown, ChevronRight, Folder, Info } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+import { CostStatusBadge } from "@/components/cost-status-badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -17,8 +17,7 @@ import type { CostGroup } from "@/features/costs/cost-groups";
 import { CountryFlag } from "@/components/ui/country-flag";
 import type { ReactNode } from "react";
 
-export const costStatusLabels = { pending_approval: "Pending Approval", approved: "Approved", rejected: "Rejected" };
-const statusClasses = { pending_approval: "border-orange-200 bg-orange-50 text-orange-900", approved: "border-emerald-200 bg-emerald-50 text-emerald-800", rejected: "border-rose-200 bg-rose-50 text-rose-800" };
+export { costStatusLabels } from "@/components/cost-status-badge";
 export function money(amount: number, code: string) {
   return `${new Intl.NumberFormat("en-US", { style: "currency", currency: code, currencyDisplay: "narrowSymbol", minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(amount)} ${code}`;
 }
@@ -26,9 +25,6 @@ function dateTime(value?: string) {
   if (!value) return "N/A";
   const date = new Date(value);
   return Number.isNaN(date.valueOf()) ? value : new Intl.DateTimeFormat("en", { dateStyle: "medium", timeStyle: "short" }).format(date);
-}
-function Status({ status }: { status: Cost["status"] }) {
-  return <Badge variant="outline" className={statusClasses[status]}>{costStatusLabels[status]}</Badge>;
 }
 function NotAvailable() { return <span className="font-normal text-muted-foreground">N/A</span>; }
 function Metric({ value, field, unit }: { value?: number; field?: number; unit: string }) {
@@ -99,14 +95,14 @@ export function CostEventCard({ group, open, onOpenChange, expandedIds, onToggle
     return <span key={currency}>{index > 0 ? ", " : ""}{onEditInvoice ? <button type="button" className="text-primary underline underline-offset-2 hover:no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" aria-label={`Edit ${currency} invoice number for ${name}`} onClick={onEditInvoice}>{label}</button> : label} ({currency}){numbers && missing > 0 && <span className="text-muted-foreground"> · {missing} cost {missing === 1 ? "entry" : "entries"} without invoice</span>}</span>;
   })}</span> });
 
-  return <li className={`${styles.card} min-w-0 rounded-md border px-3 py-1 ${selected ? "border-indigo-300 ring-1 ring-indigo-200" : "border-border"}`}>
+  return <li className={`${styles.card} min-w-0 rounded-md border ${selected ? "border-indigo-300 ring-1 ring-indigo-200" : "border-border"}`}>
     <Collapsible open={open} onOpenChange={onOpenChange}>
-      <div className="flex items-start gap-1 py-2.5">
+      <div className={`${styles.header} flex items-start gap-1 rounded-t-md px-3 py-3 ${open ? "" : "rounded-b-md"}`}>
         {canSelect && <label className="flex size-9 shrink-0 items-center justify-center"><Checkbox aria-label={`Select all pending costs for ${name}`} checked={selected} onCheckedChange={checked => onSelect(checked === true)} /></label>}
         <CollapsibleTrigger asChild><Button aria-label={`${open ? "Collapse" : "Expand"} costs for ${name}`} className="mt-0.5 size-7 shrink-0 px-0" size="sm" variant="ghost">{open ? <ChevronDown className="size-4" /> : <ChevronRight className="size-4" />}</Button></CollapsibleTrigger>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
-            <div className="min-w-0 flex-1 basis-56"><h2 className="wrap-break-word text-lg font-normal leading-6"><span className="text-muted-foreground">Project: </span>{group.project ? <Link href={`/projects/${group.project.id}`} className="text-foreground underline-offset-4 hover:text-primary hover:underline">{name}</Link> : name}</h2><Metadata fields={[
+            <div className="min-w-0 flex-1 basis-56"><div className="flex flex-wrap items-center gap-x-2 gap-y-1"><div className="flex flex-wrap gap-1">{statuses.map(status => <CostStatusBadge key={status} status={status} />)}</div><h2 className="wrap-break-word text-lg font-normal leading-6"><span className="text-muted-foreground">Project: </span>{group.project ? <Link href={`/projects/${group.project.id}`} className="text-foreground underline-offset-4 hover:text-primary hover:underline">{name}</Link> : name}</h2></div><Metadata fields={[
               { label: "SID", value: group.project?.surveyEventId ?? "N/A" },
               { label: "JBN", value: jobs.join(", ") || "N/A" },
               ...projectMetadata.filter(field => field.label === "Published Date"),
@@ -115,8 +111,7 @@ export function CostEventCard({ group, open, onOpenChange, expandedIds, onToggle
               ...projectMetadata.filter(field => field.label === "Supplier Project ID"),
               { label: "Billing Entity", value: group.project?.billingEntity || "N/A" },
             ]} /><div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">{group.subsamples.length > 0 && <CollapsibleTrigger asChild><button type="button" aria-label={`${open ? "Collapse" : "Expand"} subsample costs for ${name}`} className="inline-flex cursor-pointer items-center gap-1.5 rounded-sm hover:text-primary"><Folder className="size-3.5" aria-hidden="true" />{group.subsamples.length} Subsamples</button></CollapsibleTrigger>}<span>{group.records.length} cost {group.records.length === 1 ? "entry" : "entries"}</span></div></div>
-            <div className="flex flex-wrap gap-1">{statuses.map(status => <Status key={status} status={status} />)}</div>
-            <div className="space-y-0.5 text-right"><span className="block text-xs leading-tight text-muted-foreground">Total Cost</span>{breakdowns.map(item => <Popover key={item.currency}><PopoverTrigger asChild><button type="button" className="block min-h-5 w-full rounded-sm text-right font-bold leading-tight tabular-nums underline decoration-dotted underline-offset-4 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" aria-label={`Show cost breakdown for ${name}, ${item.currency}`}>{money(item.total, item.currency)}</button></PopoverTrigger><PopoverContent align="end" className="w-72 space-y-2 p-3 text-xs">
+            <div className="space-y-0.5 text-right"><span className="block text-sm text-muted-foreground">Total Cost</span>{breakdowns.map(item => <Popover key={item.currency}><PopoverTrigger asChild><button type="button" className="block min-h-5 w-full rounded-sm text-right text-lg font-semibold tabular-nums underline decoration-dotted underline-offset-4 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" aria-label={`Show cost breakdown for ${name}, ${item.currency}`}>{new Intl.NumberFormat("en-US", { style: "currency", currency: item.currency, currencyDisplay: "narrowSymbol", minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(item.total)} <span className="text-sm">{item.currency}</span></button></PopoverTrigger><PopoverContent align="end" className="w-72 space-y-2 p-3 text-xs">
               <h3 className="font-medium">Cost breakdown</h3>
               <dl className="space-y-1.5"><div className="flex justify-between gap-4"><dt className="text-muted-foreground">Sample</dt><dd className="tabular-nums">{money(item.sample, item.currency)}</dd></div>
                 {item.minimumFee != null && <div className="flex justify-between gap-4"><dt className="text-muted-foreground">Min Fee</dt><dd className="tabular-nums">+{money(item.minimumFee, item.currency)}</dd></div>}
@@ -129,8 +124,8 @@ export function CostEventCard({ group, open, onOpenChange, expandedIds, onToggle
           
         </div>
       </div>
-      <CollapsibleContent>
-        <div className="pb-3 pl-2 pr-1 sm:pl-8">
+      <CollapsibleContent className={`${styles.content} rounded-b-md border-t border-border/60`}>
+        <div className="px-3 py-3 sm:pl-11">
           <div className={canSelect ? "mb-3 pl-16 sm:pl-10" : "mb-3 pl-6 sm:pl-0"}>
             {breakdowns.map(item => <dl key={item.currency} className="flex flex-wrap items-start gap-x-8 gap-y-3 pt-2 pb-0 text-sm">
               <Detail label="Total Completes"><span className="font-medium tabular-nums">{item.completes.toLocaleString("en")}</span></Detail>

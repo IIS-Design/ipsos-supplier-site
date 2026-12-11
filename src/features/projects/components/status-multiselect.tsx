@@ -1,9 +1,9 @@
 "use client";
 
+import { FilterTrigger } from "@/components/ui/filter-trigger";
 import { useId, useState, type ReactNode } from "react";
 import { isProjectStatus, statusLabels } from "@/types/status";
 import { ChevronDown } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { formControlStyles } from "@/components/ui/form-control";
 import { cn } from "@/lib/utils";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -25,10 +25,10 @@ export function StatusMultiselect<T extends string>({ label, values, options, on
     {showLabel && <label htmlFor={id} className="block text-sm font-medium">{label}</label>}
     <Popover open={open} onOpenChange={setOpen}>
     <PopoverTrigger asChild>
-      <Button id={id} type="button" variant="outline" aria-label={`${label}: ${summary}`} className={cn(formControlStyles, "w-full min-w-0 justify-between gap-2 font-normal shadow-none")}>
+      <FilterTrigger id={id} type="button" variant="outline" aria-label={`${label}: ${summary}`} className={cn(formControlStyles, "w-full min-w-0 justify-between gap-2 font-normal shadow-none")}>
         <span className="truncate">{values.length ? summary : showLabel ? "All" : label}</span>
         <ChevronDown aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
-      </Button>
+      </FilterTrigger>
     </PopoverTrigger>
     <PopoverContent className="z-80 w-(--radix-popover-trigger-width) min-w-48 space-y-3" align="start">
       <fieldset className="space-y-3">

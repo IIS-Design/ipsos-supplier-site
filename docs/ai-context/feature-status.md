@@ -1,5 +1,15 @@
 # Feature inventory
 
+## Current UI baseline — December 11, 2026
+
+For the current delivered behavior, read [Costs/Monthly Billing handoff](costs-monthly-billing-continuation.md)
+and [shared UI baseline](design-system.md#current-ui-baseline--december-11-2026).
+These supersede historical entries below about the empty Monthly Billing shell, gradient headers,
+unpaginated lists, rejected Costs History, red numeric Tools badge and dashboard project-cost list.
+The dashboard now uses Pending Approval summaries; Monthly Billing is a complete local mock workflow.
+Final browser/responsive, resize and multi-download checks remain pending; no live finance integration.
+
+
 Source verification: 2026-10-22. Allowed statuses: Complete, Partial, Placeholder,
 Not Started. Complete means the stated prototype slice works; it never means a
 production integration exists. Parent statuses include their missing subareas.
@@ -30,13 +40,13 @@ production integration exists. Parent statuses include their missing subareas.
 | Subsample Security editor                      | Partial | Supplier security values and local override UI                                                    |
 | Reports area                                   | Partial     | Creation/activity work; execution and real outputs absent                    |
 | Three report creation flows                    | Complete    | Existing options, scope validation, queued save, draft warning, confirmation |
-| History / Queue                                | Partial     | Search/status/date filters; static execution state; no pagination/retry      |
+| History / Queue                                | Partial     | Search/status/date filters; static execution state; 10/20/50 pagination; no retry      |
 | Finished fixture download                      | Complete    | Synthetic sample CSV, not a real report result                               |
 | Report execution / generated exports           | Not Started | No worker, progression or real data output                                   |
 | Costs (mock approval slice)                    | Complete    | View/filter/details, bulk decisions, history and feedback                    |
 | Pending cost decisions                         | Complete    | Administrator-only, all-record validation before mutation                    |
-| Cost History                                   | Complete    | Approved/rejected records, approver/date, details, shared 10/20/50 pagination and approval date-range picker        |
-| Cost invoicing / allocations                   | Not Started | No invoice workflow or Project-to-Subsample allocation                       |
+| Cost History                                   | Complete    | Approved-only records, invoice editing, 10/20/50 pagination and last-three-month approval-date default        |
+| Cost invoicing / allocations | Partial | Optional invoices and batch-related editing implemented; allocation/live finance integration absent |
 | Account Settings (/account) | Complete | Both roles: self profile Save/Cancel, unsaved protection, Security reset-email action; process-local storage |
 | Settings area                                  | Partial     | Six reference sections; process-local saves/actions; see settings.md                                       |
 | Default Contacts defaults                 | Complete    | Portal users and standalone emails; chips; Administrator-only save                  |

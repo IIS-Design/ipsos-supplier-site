@@ -1,4 +1,5 @@
 "use client";
+import { FilterTrigger } from "@/components/ui/filter-trigger";
 import { useState } from "react";
 import { ChevronDown, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -10,7 +11,7 @@ export function ReportMultiselect({ label, options, value, onChange, placeholder
   const [query, setQuery] = useState("");
   const matches = options.filter(o => `${o.label} ${o.description ?? ""}`.toLowerCase().includes(query.trim().toLowerCase()));
   const combined = [...new Set([...value, ...matches.map(o => o.id)])];
-  return <div className="space-y-2"><Popover><PopoverTrigger asChild><Button aria-label={label} aria-invalid={Boolean(errorId)} aria-describedby={errorId} variant="outline" className="h-auto min-h-10 w-full justify-between text-left font-normal"><span>{value.length ? `${value.length}${max ? `/${max}` : ""} selected` : placeholder}</span><ChevronDown className="size-4" /></Button></PopoverTrigger><PopoverContent className="w-(--radix-popover-trigger-width) min-w-64 max-w-[calc(100vw-2rem)] p-2" align="start">
+  return <div className="space-y-2"><Popover><PopoverTrigger asChild><FilterTrigger aria-label={label} aria-invalid={Boolean(errorId)} aria-describedby={errorId} variant="outline" className="h-auto min-h-10 w-full justify-between text-left font-normal"><span>{value.length ? `${value.length}${max ? `/${max}` : ""} selected` : placeholder}</span><ChevronDown className="size-4" /></FilterTrigger></PopoverTrigger><PopoverContent className="w-(--radix-popover-trigger-width) min-w-64 max-w-[calc(100vw-2rem)] p-2" align="start">
     {searchable && <Input aria-label={`Search ${label.toLowerCase()}`} placeholder="Search…" value={query} onChange={e => setQuery(e.target.value)} />}
     <div className="flex justify-between gap-2 py-2"><Button size="sm" variant="ghost" type="button" disabled={!matches.length || Boolean(max && combined.length > max)} onClick={() => onChange(combined)}>Select all{query ? " results" : ""}</Button><Button size="sm" variant="ghost" type="button" disabled={!value.length} onClick={() => onChange([])}>Deselect all</Button></div>
     {max && <p className="px-2 pb-2 text-xs text-muted-foreground">Select up to {max} subsamples ({value.length}/{max}).</p>}

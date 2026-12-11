@@ -1,8 +1,8 @@
 "use client";
 
+import { FilterTrigger } from "@/components/ui/filter-trigger";
 import { useState } from "react";
-import { Check, ChevronDown } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Check, ChevronDown, X } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 
@@ -17,10 +17,10 @@ export function BillingEntityFilter({ entities, value, onChange }: {
 
   return <Popover open={open} onOpenChange={next => { setOpen(next); setQuery(""); }}>
     <PopoverTrigger asChild>
-      <Button variant="outline" aria-label={`Filter costs by billing entity: ${value.length ? value.length + " selected" : "All"}`} className="w-full min-w-0 justify-between font-normal">
+      <FilterTrigger variant="outline" aria-label={`Filter by billing entity: ${value.length ? value.length + " selected" : "All"}`} className="w-full min-w-0 justify-between font-normal">
         <span className="truncate">Billing Entity: {value.length ? `${value.length} selected` : "All"}</span>
         <ChevronDown aria-hidden="true" className="size-4 shrink-0" />
-      </Button>
+      </FilterTrigger>
     </PopoverTrigger>
     <PopoverContent className="w-(--radix-popover-trigger-width) p-2">
       <Input aria-label="Search billing entities" placeholder="Search billing entities..." value={query} onChange={event => setQuery(event.target.value)} />
@@ -35,4 +35,15 @@ export function BillingEntityFilter({ entities, value, onChange }: {
       {query.trim() && options.length === 1 && <p role="status" className="px-2 py-3 text-sm text-muted-foreground">No billing entities match your search.</p>}
     </PopoverContent>
   </Popover>;
+}
+
+
+/** Selected entity chips shared by Costs and Monthly Billing. */
+export function SelectedBillingEntities({ value, onChange }: { value: string[]; onChange: (value: string[]) => void }) {
+  if (!value.length) return null;
+  return <div aria-label="Selected billing entities" className="flex flex-wrap gap-2">
+    {value.map(entity => <button key={entity} type="button" title={entity} aria-label={`Remove Billing Entity: ${entity} filter`} className="inline-flex max-w-64 min-w-0 items-center gap-2 rounded-full border bg-muted px-3 py-1 text-xs hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" onClick={() => onChange(value.filter(item => item !== entity))}>
+      <span className="truncate">{entity}</span><X aria-hidden="true" className="size-3 shrink-0" />
+    </button>)}
+  </div>;
 }

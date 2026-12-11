@@ -1,33 +1,59 @@
-# Costs and Monthly Billing continuation
+# Costs and Monthly Billing — current handoff
 
-Session reviewed December 9, 2026. Read root AGENTS.md, this note, the current source and relevant installed Next.js documentation before implementation. Continue incrementally with the user. Chat may be Spanish; repository documentation and UI remain English.
+Reviewed December 11, 2026. This supersedes the December 9/10 layout proposals.
+Repository documentation and UI are English; chat may be Spanish.
 
-## Completed Costs work
+## Implemented behavior
 
-- Costs and Monthly Billing are separate primary navigation destinations. Monthly Billing currently contains only Pending Approval and History tabs with empty states.
-- Costs has searchable multiple Billing Entity selection in Pending Approval and History. Selected entities appear as removable pills capped at 256px, with ellipsis and full names on hover. OR matching retains whole project events. Changing filters clears cost selection.
-- Reject Selected is hidden. Approval uses one modal with a step per billing entity, arrows and a counter, and retained values between steps. There is one optional invoice number per currency, with its own total and expandable list of relevant events/costs. Confirm All Costs saves the batch together.
-- The modal header says Approve costs before entity navigation and aligns with the close control. Entity names are 18px primary blue. Invoice Number has gray (Optional) text, alongside Total: amount CURRENCY where space permits. No introductory description or footer Cancel. Closing by X or Escape confirms only if unsaved inputs would be lost; saving blocks closing.
-- History invoice values use number (USD) or Not provided (USD). Partial assignments separately count cost entries without invoices. Clicking the value opens the same modal for that project's approved costs, with prefilled inputs and Save Changes. Editing preserves approval/publication dates and unchanged currencies.
-- New approvals store an explicit batchId. The unchecked Apply to all N related survey events checkbox appears per currency only when other events share the batch, billing entity and currency. Checking expands the affected list and adjusts its total. Server-side matching enforces scope; legacy records without batch IDs remain project-only. The user explicitly approved this relation rule.
-- Prototype Tools has Multiple billing entities, covering multiple currencies, local approval and History editing. It never sends preview approvals to the decisions API. Keep all demo explanations, test controls and implementation details inside Prototype Tools. The customer-facing screen must look like production.
-- Empty-page lead text is 18px across Costs, Monthly Billing, Projects, Reports, subsample search, user search, dashboard activity widgets and shared empty previews.
-- All saving remains mock/in-memory. Do not describe it as a completed finance integration.
+- Costs Pending uses complete survey-event groups; History includes approved costs only.
+  Reject Selected stays hidden; rejected source fixtures are preserved but excluded from History.
+- Costs History defaults to the last three completed calendar months, filtered by approval date.
+  Date choices survive tab switches; switching tabs clears success/error banners and selection.
+- Both modules share Billing Entity search/multiselect and removable chips, status badges,
+  selected currency totals and invoice-modal presentation. The gray totals summary displays
+  symbols and codes and contains Approve Selected. Select all stays left of bulk controls.
+- Monthly Billing supplies 206 independent synthetic currency records across eight entities
+  and 13 complete monthly periods (November 2025–November 2026). All records have an explicit
+  month; negative values are reconciliation examples, not reconstructed project discounts.
+- Normal Monthly Billing entry starts in the current month (Argentina timezone), Pending Approval.
+  Month navigation/picker shows pending counts. An empty month with matching pending records
+  elsewhere offers View [count] pending records in All periods in an orange warning treatment.
+  It retains the entity filter. `/monthly-billing?period=all` explicitly opens all pending periods.
+- Monthly History defaults to the last three completed calendar months via DateRangePicker.
+  History range endpoints select billing months, independently of publication/approval dates.
+  Clear Filters restores the initial date defaults and all entities.
+- Monthly records group by entity, then month newest first. Pending groups start open; History
+  starts closed. Entity names and carets toggle expansion; bulk controls affect the entity page.
+  Entity headers omit period/report-count subtitles. Expanded records scroll vertically up to
+  min(65dvh, 40rem), with sticky month headings. There is no pagination inside an entity.
+- Pagination uses shared ListPagination (10/20/50): Reports by row, Costs by whole event,
+  Monthly Billing by whole entity. Page/size changes clear pending selection. Select all selects
+  the visible entity/event page; monthly approvals include every matching month in those entities.
+- Monthly approval moves selected pending records to local History. Invoice edits are scoped
+  to the same entity and explicit billing period, by currency. The shared modal retains optional
+  invoices, step navigation and unsaved-input confirmation. Its monthly detail is one month/amount
+  row, with no generic Cost entry labels. Costs retains event/entry detail and related-batch editing.
+- Static monthly CSV fixtures reconcile to their linked records. Headers show Download Report or
+  Download N Reports for unique matching files; a help icon opens per-period manual downloads.
+  Bulk downloads may be blocked by browser permissions. No live generation is implemented.
+- Dashboard Pending Approval shows separate blue Costs and Monthly Billing summary counts/actions.
+  Costs counts events; Monthly Billing counts currency records. Do not sum these units together.
+  Monthly review opens All periods. Zero-count groups show a quieter link.
+- Prototype Tools provides scenario previews and Restore Monthly Billing Records. Restore resets
+  local approvals/invoice edits and selection, exits empty previews and retains the chosen period.
 
-## Validation completed
+## Integration boundaries
 
-TypeScript, full ESLint, all 87 automated tests (including 23 Costs tests), diff checks and webpack production build passed. Browser checks at 1440 and 390 CSS pixels covered entity search/pills, filter selection clearing, four-entity/multi-currency approval, retained inputs, X/Escape confirmation, individual and related-event invoice edits, 18px empty states and no horizontal overflow. No browser console warnings/errors were observed. UI actions used the local scenario; automated repository tests cover persistence behavior and isolation. No production finance system was exercised.
+Costs uses fixture-backed process-local services. Monthly Billing state is client-local and
+resets on navigation/reload; dashboard monthly counts use the same initial mock catalogue,
+not a durable ledger. Real finance integration, report generation, concurrency, server pagination
+and durable monthly decisions remain pending. Do not present prototype behavior as live integration.
 
-## Next work agreed with the user
+## Validation
 
-Resume Monthly Billing by implementing its records list. Start with presentation and review it with the user before building approval/report generation.
-
-1. Keep it separate from Costs, with its own Pending Approval and History.
-2. Group by Billing Entity; each currency is a separate monthly record. Show total, completes and publication date. Distinguish the billing period from publication; show the period only when explicitly supplied. Never infer it from project/subsample dates.
-3. Support negative monthly amounts as reconciliation, not automatically as discounts. A live subsample can contribute to multiple monthly publications. Display the published aggregates rather than reconstructing them from Costs project records.
-4. Add representative synthetic examples through the existing prototype mechanisms, without demo banners in the customer UI. Real monthly data has not been integrated.
-5. After the record layout is reviewed, add selection/approval by reusing the entity/currency modal behavior, then History editing as applicable.
-6. Implement Monthly Billing Report generation later, based on the supplied screenshot: supplier, month selector, selectable Total cost report / Subsample level report / Respondent level report, and Download Report(s). Detailed reports support verification; published summary records are what suppliers approve.
+Final checks passed: TypeScript, full ESLint, 102 automated tests, git diff checks and the webpack production build. The opt-in HTTP suite was skipped. Browser regression remains pending
+for the final layouts, left-panel drag/keyboard interactions and multiple-download permissions.
+Historical browser checks do not validate these newer changes.
 
 ## Reference evidence and uncertainties
 

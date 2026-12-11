@@ -1,5 +1,36 @@
 # Design system - current implementation
 
+## Current UI baseline — December 11, 2026
+
+This section supersedes older dated UI descriptions below. See
+[costs-monthly-billing-continuation.md](costs-monthly-billing-continuation.md) for financial flows.
+
+- Dashboard Activity uses Pending Approval and Reports. Approvals presents separate Costs/event
+  and Monthly Billing/currency-record counts with primary-blue review actions; no project-cost list.
+- Reports and both Costs tabs paginate 10/20/50 rows/events. Monthly Billing paginates entities;
+  internal month groups scroll with sticky headings, without internal pagination.
+- Costs History is approved-only with a last-three-completed-month default; monthly Pending
+  defaults to the current Argentina month, History to the last three completed billing months.
+- Shared primitives: FilterTrigger + formControlStyles, ClearFiltersButton, ExpandCollapseControls,
+  CostStatusBadge, SelectedCostTotals, EmptyState, StatusMessage and Textarea. Reuse these instead
+  of locally duplicating dimensions/colors/states. Standard controls are 40px; small actions 36px;
+  xs actions 24px are reserved for deliberately compact contextual widget actions.
+- Font: Arial/Helvetica, 14px body. Page headings 24px, sections 18px, record titles 16px;
+  12px remains appropriate for secondary IDs/dense widget metadata. Main task spacing is 24px.
+- Shared grouped surfaces use white cards, #f3f6fb headers and #f8fafc expanded content.
+  There are no gradient project headers. Selected borders/rings and semantic badges remain distinct.
+- `--control-outline: #7c8798` identifies checkbox/radio outlines and unchecked switches.
+  Key static contrasts on headers: main text 15.02:1, muted 5.81:1, primary 7.24:1,
+  outline 3.36:1. Orange empty-state warning text/badge are above 8:1. These calculations
+  are not a full rendered accessibility audit.
+- Dashboard and Overview share HorizontalPanels: right Activity at xl and left Project at lg
+  respectively support drag/keyboard resizing, edge collapse, retained width and double-click reset.
+  Below their desktop breakpoint, panels stack and the divider is hidden.
+- Prototype Tools uses a light-blue wrench-circle notification, not a numeric badge or shimmer.
+  Tools contains mock previews/restoration. Operational Sonner feedback is mounted separately.
+- Final browser, breakpoint, drag and multiple-download permission verification remains pending.
+
+
 Source verification: 2026-10-23. Visual references inform layouts but do not define
 implemented features. Accessibility/enterprise principles are targets, not compliance claims.
 
@@ -10,7 +41,7 @@ implemented features. Accessibility/enterprise principles are targets, not compl
   form state plus Zod; do not document universal RHF adoption.
 - Prototype guidance uses the shared Radix Popover-based floating tools component.
   Sonner 2.0.8 and its local primitive remain installed but are not mounted for guidance.
-- Use existing primitives/compositions. Button currently supports default/sm sizes,
+- Use existing primitives/compositions. Button currently supports default/sm/xs sizes,
   not every upstream ShadCN example prop. Inspect installed/local APIs before copying.
 - Shared `components/ui/password-input.tsx` preserves Input/RHF props and provides
   independent Eye/EyeOff visibility controls with keyboard access, aria-labels,
@@ -145,9 +176,7 @@ Authentication uses shared `FieldError` rose text/alert styling, not undefined
 `text-destructive`, including the invalid-email message.
 
 Tools actions follow workflow context; see [prototype-messaging.md](prototype-messaging.md).
-Badge precedes the label, red-700 with white numerals; count is described accessibly
-and announced politely. A single 4-second text shimmer animates badge arrival/action changes,
-never panel reopening, and is omitted under prefers-reduced-motion.
+The wrench-circle indicates available actions without a numeric badge or shimmer.
 
 Native date Inputs share a far-right CalendarDays affordance. Native picker behavior
 and keyboard date editing remain; the WebKit native hit target occupies the same
@@ -161,7 +190,7 @@ Authentication keeps the light gray #f8fafc surface. Summary labels use muted te
 values explicitly use full foreground color (not reduced opacity).
 Projects pagination defaults to 10 rows, with 10/20/50 page sizes. Range and current
 page are announced; Previous/Next disable at boundaries. Filters, status and page size
-reset page to one. Expand All/Collapse All act on all filtered Projects across pages;
+reset page to one. Expand All/Collapse All act on Projects on the current page;
 individual row expansion is controlled by the explorer and survives paging/filtering.
 Dropdown option text wraps for long scope names; Popover surfaces expose focus rings
 and Contacts choice rows highlight keyboard focus as well as hover.

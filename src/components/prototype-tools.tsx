@@ -13,6 +13,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { PrototypeStateProvider, usePrototypeState } from "@/components/prototype-state";
 import { confirmContactNavigation } from "@/features/contacts/use-unsaved-changes";
 import { scenarioTab, subsampleScenarios, reportScenarios } from "@/features/subsamples/scenarios";
+import { monthlyBillingScenarios } from "@/features/monthly-billing/monthly-billing-scenarios";
 import { costScenarios } from "@/features/costs/cost-scenarios";
 import { withBasePath } from "@/lib/app-path";
 
@@ -49,19 +50,16 @@ export function FloatingPrototypeTools({
           className="fixed bottom-3 right-3 z-40 inline-flex min-h-9 items-center gap-1.5 rounded-md bg-background/90 px-2 text-xs text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           type="button"
         >
-          {badgeCount ? (
-            <span
-              aria-hidden="true"
-              className="inline-flex min-h-5 min-w-5 items-center justify-center rounded-full bg-red-700 px-1.5 font-semibold text-white tabular-nums"
-              key={availabilityKey ?? badgeCount}
-            >
-              <span className="prototype-tool-notification-text">{badgeCount}</span>
-            </span>
-          ) : null}
-          <Wrench aria-hidden="true" className="size-3.5" />
+          <span
+            aria-hidden="true"
+            className={badgeCount ? "inline-flex size-7 items-center justify-center rounded-full bg-sky-200 text-sky-800" : "inline-flex size-7 items-center justify-center"}
+            key={availabilityKey}
+          >
+            <Wrench className="size-4" />
+          </span>
           <span>Prototype Tools</span>
           <span className="sr-only" id={countId} role="status" aria-live="polite" aria-atomic="true">
-            {badgeCount ? `${badgeCount} available prototype ${badgeCount === 1 ? "action" : "actions"}` : ""}
+            {badgeCount ? "Prototype actions available" : ""}
           </span>
         </button>
       </PopoverTrigger>
@@ -108,7 +106,7 @@ export function PrototypeTools() {
   const [restoringCosts, setRestoringCosts] = useState(false);
   useEffect(() => () => { toast.dismiss("report-duplicate-preview"); }, []);
   const pathname = usePathname().replace(/\/$/, "") || "/";
-  const { scenario, setScenario, empty, setEmpty, activityEmpty, setActivityEmpty } = usePrototypeState();
+  const { scenario, setScenario, empty, setEmpty, activityEmpty, setActivityEmpty, restoreMonthlyBilling } = usePrototypeState();
   const confirmation = pathname === "/forgot-password/confirmation";
   const credentials = pathname === "/login";
   const resetWorkflow = confirmation || pathname === "/reset-password";
@@ -131,7 +129,7 @@ export function PrototypeTools() {
     ["custom", customLabel, "Previews editable Subsample overrides without saving them."],
     ["link-tokens", "URL placeholders", "Shows example URL templates; no links or notifications are sent."],
     ["link-invalid", "Invalid URL", "Shows field-level URL validation feedback without changing saved data."],
-  ] : tab ? subsampleScenarios[tab] : pathname === "/reports" ? reportScenarios : pathname === "/costs" ? costScenarios : [];
+  ] : tab ? subsampleScenarios[tab] : pathname === "/reports" ? reportScenarios : pathname === "/costs" ? costScenarios : pathname === "/monthly-billing" ? monthlyBillingScenarios : [];
   const selectedScenario = scenarios.find(([id]) => id === scenario);
   const scenarioGroup = (id: string) => {
     if (id === "empty" || id === "security-empty" || id === "reports-empty") return "Empty states";
@@ -153,7 +151,7 @@ export function PrototypeTools() {
       key={pathname}
       title="Prototype Tools"
     >
-      {(tab || pathname === "/reports" || pathname === "/costs") && <section className="space-y-3"><h3 className="font-medium capitalize text-foreground">{tab === "links" && section === "security" ? "Security" : tab ? tab.replaceAll("-", " ") : pathname === "/costs" ? "Costs" : "Reports"}</h3>
+      {scenarios.length > 0 && <section className="space-y-3"><h3 className="font-medium capitalize text-foreground">{tab === "links" && section === "security" ? "Security" : tab ? tab.replaceAll("-", " ") : pathname === "/costs" ? "Costs" : pathname === "/monthly-billing" ? "Monthly Billing" : "Reports"}</h3>
         <Select value={selectedScenario ? scenario : "current-data"} onValueChange={value => {
           if ((tab !== "contacts" && tab !== "links") || confirmContactNavigation()) {
             setScenario(value === "current-data" ? "" : value);
@@ -161,7 +159,7 @@ export function PrototypeTools() {
             if (value === "reports-duplicate") toast.info("Report already requested", { id: "report-duplicate-preview", description: "An identical report is already queued or running.", position: "top-center", duration: 12000, action: { label: "View report", onClick: () => router.push("/reports#report-RPT-PREVIEW-1") } });
           }
         }}>
-          <SelectTrigger id="prototype-scenario" aria-label="Preview scenario" aria-describedby="prototype-scenario-description"><SelectValue /></SelectTrigger>
+          <SelectTrigger id="prototype-scenario" aria-label="Preview scenario" aria-describedby={pathname === "/monthly-billing" ? undefined : "prototype-scenario-description"}><SelectValue /></SelectTrigger>
           <SelectContent>
             <SelectItem value="current-data">Current data</SelectItem>
             <SelectSeparator />
@@ -172,8 +170,12 @@ export function PrototypeTools() {
             </SelectGroup>)}
           </SelectContent>
         </Select>
-        <p id="prototype-scenario-description" className="text-xs leading-5">{selectedScenario?.[2] ?? "Displays current data without a scenario preview."}</p>
+        {pathname !== "/monthly-billing" && <p id="prototype-scenario-description" className="text-xs leading-5">{selectedScenario?.[2] ?? "Displays current data without a scenario preview."}</p>}
       </section>}
+      {pathname === "/monthly-billing" && <Button className="w-full justify-start" onClick={() => {
+        restoreMonthlyBilling();
+        toast.success("Demo monthly billing records restored");
+      }} size="sm" type="button" variant="outline">Restore Monthly Billing Records</Button>}
       {credentials ? (
         <section className="space-y-2">
           <h3 className="font-medium text-foreground">Valid Credentials</h3>

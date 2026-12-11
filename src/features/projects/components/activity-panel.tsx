@@ -17,7 +17,7 @@ export function ActivityPanel({ reports, costs }: ActivityContent) {
       <Tabs className="gap-0" value={view} onValueChange={setView}>
         <div className="flex min-h-14 items-center gap-2 px-2">
           <TabsList variant="line" aria-label="Activity panels" className="m-0 flex-1 justify-start gap-4 border-b">
-            <TabsTrigger className="flex-none px-0" value="costs">Costs</TabsTrigger>
+            <TabsTrigger className="flex-none px-0" value="costs">Pending Approval</TabsTrigger>
             <TabsTrigger className="flex-none px-0" value="reports">Reports</TabsTrigger>
           </TabsList>
         </div>
