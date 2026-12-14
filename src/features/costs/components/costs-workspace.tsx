@@ -20,7 +20,7 @@ import { ListPagination } from "@/components/ui/list-pagination";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { withBasePath } from "@/lib/app-path";
-import { costsForView, filterCostGroups, getCostTotals, groupCosts } from "@/features/costs/cost-groups";
+import { costsForView, filterCostGroups, getCostHistoryDates, getCostTotals, groupCosts } from "@/features/costs/cost-groups";
 import type { CostGroup } from "@/features/costs/cost-groups";
 import { previewCostAdjustments, previewMultipleBillingEntities } from "@/features/costs/cost-scenarios";
 import { BillingEntityFilter, SelectedBillingEntities } from "./billing-entity-filter";
@@ -53,11 +53,7 @@ export function CostsWorkspace({ costs: sourceCosts, projects: sourceProjects, s
   const [search, setSearch] = useState("");
   const [billingEntity, setBillingEntity] = useState<string[]>([]);
   const [country, setCountry] = useState("all");
-  const [defaultHistoryDates] = useState(() => {
-    const now = new Date();
-    const format = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
-    return { from: format(new Date(now.getFullYear(), now.getMonth() - 3, 1)), to: format(new Date(now.getFullYear(), now.getMonth(), 0)) };
-  });
+  const [defaultHistoryDates] = useState(() => getCostHistoryDates(new Date()));
   const [dateFrom, setDateFrom] = useState(defaultHistoryDates.from);
   const [dateTo, setDateTo] = useState(defaultHistoryDates.to);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
@@ -165,7 +161,7 @@ export function CostsWorkspace({ costs: sourceCosts, projects: sourceProjects, s
     <SelectedBillingEntities value={billingEntity} onChange={value => { setBillingEntity(value); clearSelection(); }} />
     {invalidDates && <StatusMessage variant="error">Start date must be on or before end date.</StatusMessage>}
     <div className="flex flex-wrap items-center justify-between gap-3">
-      {canDecide && view === "pending" && <div className="flex flex-wrap items-center gap-3"><label className="flex min-h-9 items-center gap-2 text-sm"><Checkbox aria-label="Select all visible pending survey events" checked={allSelected ? true : selectedGroups.length > 0 ? "indeterminate" : false} onCheckedChange={checked => setSelectedIds(checked === true ? new Set(pageRows.map(group => group.id)) : new Set())} />Select all</label>{selectedGroups.length > 0 && <span className="inline-flex items-center rounded-full bg-muted/60 px-2 py-0.5 text-xs font-medium text-muted-foreground" aria-live="polite">{selectedGroups.length} Selected</span>}</div>}
+      {canDecide && view === "pending" && <div className="flex flex-wrap items-center gap-3"><label className="flex min-h-9 items-center gap-2 text-sm"><Checkbox disabled={!pageRows.length} aria-label="Select all visible pending survey events" checked={allSelected ? true : selectedGroups.length > 0 ? "indeterminate" : false} onCheckedChange={checked => setSelectedIds(checked === true ? new Set(pageRows.map(group => group.id)) : new Set())} />Select all</label>{selectedGroups.length > 0 && <span className="inline-flex items-center rounded-full bg-muted/60 px-2 py-0.5 text-xs font-medium text-muted-foreground" aria-live="polite">{selectedGroups.length} Selected</span>}</div>}
       <div className="flex w-full flex-wrap items-center gap-1 sm:ml-auto sm:w-auto"><ExpandCollapseControls canExpand={pageRows.length > 0 && !pageRows.every(group => [group.id, ...childIds(group)].every(id => expandedIds.has(id)))} canCollapse={pageRows.some(group => expandedIds.has(group.id))} onExpand={() => expandMatching(true)} onCollapse={() => expandMatching(false)} />{hasFilters && <ClearFiltersButton onClick={() => { setSearch(""); setBillingEntity([]); setCountry("all"); setDateFrom(""); setDateTo(""); clearSelection(); }} />}</div>
     </div>
     {canDecide && view === "pending" && <SelectedCostTotals totals={selectedTotals}><Button variant="success" disabled={!selectedGroups.length || processing || (previewing && !multipleEntitiesPreview)} onClick={() => { setError(null); setDecision("approved"); }}>Approve Selected</Button></SelectedCostTotals>}

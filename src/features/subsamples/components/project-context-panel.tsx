@@ -2,19 +2,15 @@
 
 import { statusBadgeStyles, statusLabels } from "@/types/status";
 
-import { Check, X, Minus, ChevronRight } from "lucide-react";
-import { Fragment } from "react";
+import { Check, X, Minus, ChevronRight, ChevronDown, Search, CheckIcon } from "lucide-react";
+import { Fragment, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Badge } from "@/components/ui/badge";
 import { confirmContactNavigation } from "@/features/contacts/use-unsaved-changes";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectSeparator,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { formatSubsampleId } from "@/lib/subsample-id";
 import type { Project } from "@/types/project";
 import type { Subsample } from "@/types/subsample";
 import { CountryFlag } from "@/components/ui/country-flag";
@@ -32,6 +28,14 @@ export function ProjectContextPanel({
   subsamples: Subsample[];
 }) {
   const router = useRouter();
+  const [selectorOpen, setSelectorOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const matches = subsamples.filter(item => [item.name, item.country, formatSubsampleId(item)].some(value => value.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase())));
+  function navigate(id: string) {
+    if (!confirmContactNavigation()) return;
+    setSelectorOpen(false);
+    router.push(id === "all" ? `/projects/${project.id}/subsamples` : `/projects/${project.id}/subsamples/${id}/details`);
+  }
 
   return (
     <aside
@@ -49,7 +53,7 @@ export function ProjectContextPanel({
 
       <div>
         <div className="mb-2 flex items-center gap-2 text-sm font-medium">
-          <Badge className="rounded-full bg-primary px-2 text-primary-foreground" variant="default">
+          <Badge className="rounded-full px-2" variant="secondary">
             {subsamples.length}
           </Badge>
           <span>Subsample(s)</span>
@@ -57,30 +61,23 @@ export function ProjectContextPanel({
         <label className="sr-only" htmlFor="subsample-selector">
           Select a subsample in {project.name}
         </label>
-        <Select
-          onValueChange={(nextSubsampleId) => {
-            if (!confirmContactNavigation()) return;
-            router.push(nextSubsampleId === "all" ? `/projects/${project.id}/subsamples` : `/projects/${project.id}/subsamples/${nextSubsampleId}/details`);
-          }}
-          value={subsample?.id ?? "all"}
-        >
-          <SelectTrigger
-            aria-label="Select subsample"
-            className="w-full text-base font-medium"
-            id="subsample-selector"
-          >
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {subsamples.map((item) => (
-              <SelectItem className="text-base font-medium" key={item.id} value={item.id}>
-                <span className="inline-flex items-center gap-1.5"><span>{item.name} -</span><CountryFlag country={item.country} /><span>{item.country}</span></span>
-              </SelectItem>
-            ))}
-            <SelectSeparator />
-            <SelectItem value="all">View All Subsamples</SelectItem>
-          </SelectContent>
-        </Select>
+        <Popover open={selectorOpen} onOpenChange={open => { setSelectorOpen(open); if (!open) setQuery(""); }}>
+          <PopoverTrigger asChild>
+            <Button variant="outline" id="subsample-selector" aria-label="Select subsample" className="w-full justify-between gap-2 font-normal">
+              <span className="truncate">{subsample?.name ?? "View All Subsamples"}</span><ChevronDown aria-hidden="true" className="size-4 shrink-0" />
+            </Button>
+          </PopoverTrigger>
+          <PopoverContent align="start" className="flex w-(--radix-popover-trigger-width) min-w-64 max-w-[calc(100vw-2rem)] flex-col overflow-hidden p-2">
+            <div className="relative mb-2 shrink-0"><Search aria-hidden="true" className="absolute left-3 top-3 size-4 text-muted-foreground" /><Input type="search" aria-label="Search subsample navigation" placeholder="Search name, ID or country..." className="pl-9" value={query} onChange={event => setQuery(event.target.value)} /></div>
+            <div className="min-h-0 max-h-64 overflow-y-auto overscroll-contain" aria-label="Subsample destinations">
+              {matches.map(item => <Button key={item.id} variant="ghost" onClick={() => navigate(item.id)} aria-current={subsample?.id === item.id ? "page" : undefined} className="h-auto min-h-10 w-full justify-start gap-2 whitespace-normal px-2 py-2 text-left font-normal">
+                <CountryFlag country={item.country} /><span className="min-w-0 flex-1 wrap-break-word">{item.name}<span className="block text-xs text-muted-foreground">{formatSubsampleId(item)} · {item.country}</span></span>{subsample?.id === item.id && <CheckIcon aria-hidden="true" className="size-4 shrink-0" />}
+              </Button>)}
+              {!matches.length && <p role="status" className="px-2 py-4 text-sm text-muted-foreground">No subsamples found.</p>}
+            </div>
+            <div className="mt-2 shrink-0 border-t pt-2"><Button variant="ghost" className="w-full justify-start px-2 font-normal" onClick={() => navigate("all")}>View All Subsamples</Button></div>
+          </PopoverContent>
+        </Popover>
       </div>
 
       <dl className="grid grid-cols-2 gap-x-4 gap-y-4 border-t pt-4 text-sm">

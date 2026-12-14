@@ -1,5 +1,7 @@
 "use client";
 
+import { dateRangeForPreset } from "@/lib/date-ranges";
+
 import { StatusMessage } from "@/components/ui/status-message";
 import { EmptyState } from "@/components/ui/empty-state";
 import { useListPagination } from "@/hooks/use-list-pagination";
@@ -131,11 +133,7 @@ export function ReportWorkspace({
 }) {
   const [query, setQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
-  const [dates, setDates] = useState(() => {
-    const now = new Date();
-    const format = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
-    return { from: format(new Date(now.getFullYear(), now.getMonth() - 3, 1)), to: format(now) };
-  });
+  const [dates, setDates] = useState(() => dateRangeForPreset("Last 3 Months"));
   const { scenario } = usePrototypeState();
   const empty = scenario === "reports-empty";
   const reports = useMemo(() => {

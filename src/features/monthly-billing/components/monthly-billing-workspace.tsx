@@ -1,11 +1,13 @@
 "use client";
 
+import { dateRangeForPreset } from "@/lib/date-ranges";
+
 import { CostStatusBadge } from "@/components/cost-status-badge";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ClearFiltersButton } from "@/components/ui/clear-filters-button";
 import { useListPagination } from "@/hooks/use-list-pagination";
 import { ListPagination } from "@/components/ui/list-pagination";
-import { filterMonthlyRecords, monthlyRecordGroups, recentBillingRange } from "../monthly-billing-filters";
+import { filterMonthlyRecords, monthlyRecordGroups } from "../monthly-billing-filters";
 import { BillingEntityFilter, SelectedBillingEntities } from "@/features/costs/components/billing-entity-filter";
 import { DateRangePicker } from "@/components/ui/date-range-picker";
 import { pendingBillingPeriods } from "../pending-periods";
@@ -37,12 +39,7 @@ export function MonthlyBillingWorkspace({ initialPeriod }: { initialPeriod?: "al
   const setEntityOpen = (view: string, entity: string, open: boolean) => setEntityExpansion(previous => ({ ...previous, [`${view}:${entity}`]: open }));
   const [activeView, setActiveView] = useState<"pending" | "history">("pending");
   const [period, setPeriod] = useState(initialPeriod ?? currentMonth);
-  const [defaultHistoryDates] = useState(() => {
-    const [year, month] = currentMonth.split("-").map(Number);
-    const lastMonth = new Date(Date.UTC(year, month - 1, 0)).toISOString().slice(0, 7);
-    const recent = recentBillingRange(lastMonth, 3);
-    return { from: `${recent.from}-01`, to: new Date(Date.UTC(year, month - 1, 0)).toISOString().slice(0, 10) };
-  });
+  const [defaultHistoryDates] = useState(() => dateRangeForPreset("Last 3 Months", localDateValueInArgentina()));
   const [historyDates, setHistoryDates] = useState(defaultHistoryDates);
   const [filterReset, setFilterReset] = useState(0);
   const [billingEntities, setBillingEntities] = useState<string[]>([]);
@@ -103,7 +100,7 @@ export function MonthlyBillingWorkspace({ initialPeriod }: { initialPeriod?: "al
             </div>}
         <div className="billing-dates flex min-w-0 items-center gap-2">
         {activeView === "history" ? <div className="w-72 max-w-full">
-          <DateRangePicker key={filterReset} value={historyDates} onChange={setHistoryDates} label="History billing period" initialPresetLabel="Last 3 Months" placeholder="All periods" currentDate={`${currentMonth}-01`} />
+          <DateRangePicker key={filterReset} value={historyDates} onChange={setHistoryDates} label="History billing period" initialPresetLabel="Last 3 Months" placeholder="All periods" currentDate={localDateValueInArgentina()} />
         </div> : <>
           <Button type="button" variant="outline" className="px-3" aria-label="Previous billing month" disabled={period === "all" || period === "1900-01"} onClick={() => shiftMonth(-1)}><ChevronLeft className="size-4" /></Button>
           <MonthPicker value={period} onChange={changePeriod} defaultMonth={currentMonth} label="Billing Period" pendingCounts={pendingPeriods.counts} />
@@ -140,7 +137,7 @@ export function MonthlyBillingWorkspace({ initialPeriod }: { initialPeriod?: "al
             </SelectedCostTotals>}
           <MonthlyRecords emptyAction={view === "pending" && period !== "all" && allPendingCount > 0 ? <Button type="button" variant="outline" className="h-auto min-h-10 max-w-full flex-wrap border-orange-200 bg-orange-50 py-2 text-orange-900 hover:bg-orange-100" onClick={() => changePeriod("all")}>
             View <ViewCountBadge active={false} className="border-orange-200 bg-orange-100 text-orange-900">{allPendingCount}</ViewCountBadge> pending {allPendingCount === 1 ? "record" : "records"} in All periods
-          </Button> : undefined} expansion={entityExpansion} onExpand={(entity, open) => setEntityOpen(view, entity, open)} key={JSON.stringify([activeView, period, historyDates, billingEntities, monthlyBillingRevision])} records={view === activeView ? pageRecords : []} history={view === "history"} filtered={billingEntities.length > 0 || (view === "history" ? range !== null : pendingRange !== null)} selected={selected} onEdit={record => setEditingIds(savedRecords.filter(candidate => candidate.status === "history" && candidate.billingEntity === record.billingEntity && (record.billingPeriod ? candidate.billingPeriod?.from === record.billingPeriod.from && candidate.billingPeriod?.to === record.billingPeriod.to : candidate.id === record.id)).map(candidate => candidate.id))} onSelect={view === "pending" ? (entity, checked) => setSelection({ scope, entities: checked ? [...selected, entity] : selected.filter(value => value !== entity) }) : undefined} />
+          </Button> : undefined} expansion={entityExpansion} onExpand={(entity, open) => setEntityOpen(view, entity, open)} key={JSON.stringify([activeView, period, historyDates, billingEntities, monthlyBillingRevision])} records={view === activeView ? pageRecords : []} history={view === "history"} filtered={records.length > 0 && (billingEntities.length > 0 || (view === "history" ? range !== null : pendingRange !== null))} selected={selected} onEdit={record => setEditingIds(savedRecords.filter(candidate => candidate.status === "history" && candidate.billingEntity === record.billingEntity && (record.billingPeriod ? candidate.billingPeriod?.from === record.billingPeriod.from && candidate.billingPeriod?.to === record.billingPeriod.to : candidate.id === record.id)).map(candidate => candidate.id))} onSelect={view === "pending" ? (entity, checked) => setSelection({ scope, entities: checked ? [...selected, entity] : selected.filter(value => value !== entity) }) : undefined} />
           <ListPagination {...entityPagination} noun="billing entities" onPageChange={page => { entityPagination.onPageChange(page); setSelection({ scope: "", entities: [] }); }} onPageSizeChange={size => { entityPagination.onPageSizeChange(size); setSelection({ scope: "", entities: [] }); }} />
         </TabsContent>
       ))}
@@ -159,7 +156,7 @@ function formatDate(value: string) {
 
 function MonthlyRecords({ emptyAction, expansion, onExpand, records, history, filtered, selected, onSelect, onEdit }: { emptyAction?: ReactNode; expansion: Record<string, boolean>; onExpand: (entity: string, open: boolean) => void; records: MonthlyBillingRecord[]; history: boolean; filtered: boolean; selected: string[]; onEdit: (record: MonthlyBillingRecord) => void; onSelect?: (entity: string, checked: boolean) => void }) {
   if (!records.length) return (
-    <EmptyState title={history ? "No monthly billing history available" : "No monthly billing records available"} description={filtered ? "No records match the selected filters." : history ? "Processed monthly billing records will appear here." : "Published monthly billing records will appear here for approval."}>{emptyAction}</EmptyState>
+    <EmptyState title={filtered ? "No monthly billing records match these filters" : history ? "No monthly billing history available" : "No monthly billing records are pending approval"} description={filtered ? "No records match the selected filters." : history ? "Processed monthly billing records will appear here." : "Published monthly billing records will appear here for approval."}>{emptyAction}</EmptyState>
   );
   const entities = [...new Set(records.map(record => record.billingEntity))];
   return <div className="space-y-4">
@@ -237,4 +234,8 @@ function MonthlyReportDownloads({ entity, records }: { entity: string; records: 
       </PopoverContent>
     </Popover>
   </div>;
+}
+
+function localDateValueInArgentina() {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Argentina/Buenos_Aires", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
 }

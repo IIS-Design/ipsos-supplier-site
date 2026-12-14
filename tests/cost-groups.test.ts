@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { costsForView, filterCostGroups, groupCosts } from "../src/features/costs/cost-groups";
+import { costsForView, filterCostGroups, getCostHistoryDates, groupCosts } from "../src/features/costs/cost-groups";
 import type { Cost } from "../src/types/cost";
 import type { Project } from "../src/types/project";
 import type { Subsample } from "../src/types/subsample";
@@ -256,4 +256,17 @@ test("every pending fixture event has at least one pending subsample with reconc
   const totals = new Map(groups.map(group => [group.projectId, group.totals]));
   assert.deepEqual(totals.get("project-1100004"), [{ currency: "EUR", amount: 4466.6 }]);
   assert.deepEqual(totals.get("project-1100003"), [{ currency: "EUR", amount: 1859.6 }]);
+});
+
+test("default History includes approvals made this month, including across year boundaries", () => {
+  for (const now of [new Date(2026, 11, 14), new Date(2027, 0, 1)]) {
+    const dates = getCostHistoryDates(now);
+    const decidedAt = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}T15:00:00Z`;
+    const approved = cost("new-approval", { scopeType: "project", projectId: project.id }, {
+      status: "approved", approval: { status: "approved", decidedAt, decidedByUserId: "user" } as Cost["approval"],
+    });
+    const groups = groupCosts(costsForView([approved], "history"), [project], []);
+    assert.equal(filterCostGroups(groups, { dateFrom: dates.from, dateTo: dates.to }).length, 1);
+  }
+  assert.deepEqual(getCostHistoryDates(new Date(2027, 0, 1)), { from: "2026-10-01", to: "2027-01-01" });
 });

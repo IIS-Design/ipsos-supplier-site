@@ -1,3 +1,4 @@
+import { dateRangeForPreset } from "@/lib/date-ranges";
 import { z } from "zod";
 
 export const statusOptions = [["1", "In router"], ["2", "In survey"], ["3", "Complete"], ["81", "Sniff out"], ["82", "Screen out"], ["83", "Quota full"], ["91", "Abandon (in router)"], ["92", "Abandon (in survey)"]] as const;
@@ -14,11 +15,7 @@ export function dateInZone(date: Date, timeZone: string) {
 }
 export function dateBounds(timeZone: string, now = new Date()) {
   const today = dateInZone(now, timeZone);
-  const base = new Date(`${today}T12:00:00Z`);
-  const start = new Date(base); start.setUTCDate(start.getUTCDate() - 14);
-  const min = new Date(base); min.setUTCDate(1); min.setUTCMonth(min.getUTCMonth() - 3);
-  min.setUTCDate(Math.min(base.getUTCDate(), new Date(Date.UTC(min.getUTCFullYear(), min.getUTCMonth() + 1, 0)).getUTCDate()));
-  return { from: start.toISOString().slice(0, 10), to: today, min: min.toISOString().slice(0, 10) };
+  return { ...dateRangeForPreset("Last 2 Weeks", today), min: dateRangeForPreset("Last 3 Months", today).from };
 }
 /** Resolve local midnight using IANA offsets, including DST; no browser-zone dependency. */
 export function zonedDayStart(day: string, timeZone: string) {

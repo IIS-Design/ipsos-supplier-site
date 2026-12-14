@@ -1,6 +1,16 @@
 /** Newest day first. Add implemented changes here when shipping work; do not use build time as the update date. */
 export const changelog = [
   {
+    date: "2026-12-14",
+    title: "Presentation UI polish and consistent date filters",
+    validation: "TypeScript, targeted ESLint and git diff checks passed. The date-filter pass ran 43 targeted tests; the presentation-polish pass ran 37 targeted tests, including metric direction and neutral differences. Local browser checks verified Country/Language option search, empty option results, subsample navigation/search/scroll, a single-row toolbar with sufficient panel width, neutral counts, metric colors, cost alignment, disabled empty selection and Monthly Billing empty/filter messages. Narrow and wide viewport checks found no horizontal overflow in the subsample list; the final Costs console check had no warnings/errors. No deployment was performed. Existing mock persistence behavior is unchanged.",
+    changes: [
+      "Presentation UI polish adds searchable Country/Language options in Advanced Filters, bounded option lists, a single-row All Subsamples toolbar when panel width allows and neutral subsample counters. The subsample navigation dropdown adds name/ID/country search and bounded scrolling; it remains separate from list filters and preserves unsaved-contact navigation confirmation.",
+      "Field Metrics marks lower LOI/Total Abandon and higher Incidence/Conversion differences as favorable in green, unfavorable differences in red, and missing/equal/rounded-zero differences as neutral, with screen reader descriptions. Costs aligns metadata and value rows and disables Select all when empty. Monthly Billing distinguishes empty data from unmatched filters. Monthly Billing Report creation and Security Rules redesign remain deferred in the UI review notes.",
+      "Shared relative date presets count back from today and include today, preserving the day of month and clamping shorter target months. Costs, Reports and Monthly Billing use the same Last 3 Months calculation for initial ranges. Monthly Billing anchors to the actual Argentina date rather than the first day of the month and continues filtering by billing month. Report creation retains its organization time zone and minimum date.",
+    ],
+  },
+  {
     date: "2026-12-11",
     title: "Monthly Billing workflows and consistent portal UI",
     validation: "Final verification passed: TypeScript, full ESLint, 102 automated tests, git diff checks and the webpack production build. The opt-in HTTP suite was skipped. All financial data remains synthetic; Monthly Billing approvals and invoice edits are local state that resets on navigation/reload. Browser interaction, responsive and download-permission checks remain pending.",

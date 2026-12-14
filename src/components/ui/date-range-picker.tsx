@@ -9,6 +9,8 @@ import { Separator } from "@/components/ui/separator";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 
+import { dateRangeForPreset, type DateRangePreset } from "@/lib/date-ranges";
+
 type DateRange = { from: string; to: string };
 const asDate = (value: string) => new Date(`${value}T12:00:00`);
 const asValue = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
@@ -102,13 +104,7 @@ export function DateRangePicker({ value, onChange, label = "Date range", compact
           <div className="flex flex-col gap-1" aria-label="Date range presets">
             {(minDate ? ["Last Week", "Last 2 Weeks", "Last Month", "Last 3 Months"] : ["Last Month", "Last 3 Months", "Last 6 Months", "Last 12 Months", "This Year"]).map((name, index) => (
               <Button className="justify-start font-normal" id={`${id}-preset-${index}`} key={name} type="button" variant="ghost" onClick={() => {
-                const now = asDate(today);
-                const shortRange = name === "Last Week" || name === "Last 2 Weeks";
-                const months = name === "Last Month" ? 1 : name === "Last 3 Months" ? 3 : name === "Last 6 Months" ? 6 : 12;
-                const from = shortRange ? new Date(now) : name === "This Year" ? new Date(now.getFullYear(), 0, 1, 12) : new Date(now.getFullYear(), now.getMonth() - months, 1, 12);
-                if (shortRange) from.setDate(from.getDate() - (name === "Last Week" ? 7 : 14));
-                const to = shortRange || name === "This Year" ? now : new Date(now.getFullYear(), now.getMonth(), 0, 12);
-                const range = { from: minDate && asValue(from) < minDate ? minDate : asValue(from), to: asValue(to) };
+                const range = dateRangeForPreset(name as DateRangePreset, currentDate ?? asValue(new Date()), minDate);
                 setPreset({ label: name, ...range });
                 onChange(range);
                 setOpen(false);

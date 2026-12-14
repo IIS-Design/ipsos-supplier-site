@@ -10,9 +10,15 @@ export function metricDifference(actual: number | undefined, expected: number | 
 export function fieldMetricRows(subsample: Subsample) {
   const expected = subsample.expectedMetrics;
   return [
-    { label: "LOI", actual: subsample.loi, expected: expected?.loi, unit: "min", differenceUnit: "min" },
-    { label: "Incidence", actual: subsample.incidence, expected: expected?.incidence, unit: "%", differenceUnit: "pp" },
-    { label: "Conversion", actual: conversionRate(subsample.achievedCompletes, subsample.visitors), expected: expected?.conversion, unit: "%", differenceUnit: "pp" },
-    { label: "Total Abandon", actual: subsample.abandonRate, expected: expected?.abandonRate, unit: "%", differenceUnit: "pp" },
+    { label: "LOI", lowerIsBetter: true, actual: subsample.loi, expected: expected?.loi, unit: "min", differenceUnit: "min" },
+    { label: "Incidence", lowerIsBetter: false, actual: subsample.incidence, expected: expected?.incidence, unit: "%", differenceUnit: "pp" },
+    { label: "Conversion", lowerIsBetter: false, actual: conversionRate(subsample.achievedCompletes, subsample.visitors), expected: expected?.conversion, unit: "%", differenceUnit: "pp" },
+    { label: "Total Abandon", lowerIsBetter: true, actual: subsample.abandonRate, expected: expected?.abandonRate, unit: "%", differenceUnit: "pp" },
   ];
+}
+
+export function metricAssessment(actual: number | undefined, expected: number | undefined, lowerIsBetter: boolean) {
+  const difference = metricDifference(actual, expected);
+  if (difference === undefined || Math.abs(difference) < 0.005) return "neutral";
+  return (lowerIsBetter ? difference < 0 : difference > 0) ? "favorable" : "unfavorable";
 }

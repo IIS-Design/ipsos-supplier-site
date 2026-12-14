@@ -220,8 +220,8 @@ export function ProjectsExplorer({
               <div className="space-y-2">
                 <StatusMultiselect showLabel label="Subsample Status" values={statusFilter} options={["live", "pending", "closed", "canceled"]} onChange={values => { setStatusFilter(values); setPage(1); }} />
               </div>
-              <StatusMultiselect showLabel label="Country" values={country} options={countries} optionLabel={value => <span className="inline-flex items-center gap-1.5"><CountryFlag country={value} /><span>{value}</span></span>} onChange={changeCountries} />
-              <StatusMultiselect showLabel label="Languages" values={language} options={languages} optionLabel={value => value} onChange={values => { setLanguage(values); setPage(1); }} />
+              <StatusMultiselect searchable showLabel label="Country" values={country} options={countries} optionLabel={value => <span className="inline-flex items-center gap-1.5"><CountryFlag country={value} /><span>{value}</span></span>} onChange={changeCountries} />
+              <StatusMultiselect searchable showLabel label="Languages" values={language} options={languages} optionLabel={value => value} onChange={values => { setLanguage(values); setPage(1); }} />
               <div className="space-y-2">
                 <label className="text-sm font-medium" htmlFor="subsample-remaining-filter">Remaining</label>
                 <Select value={remainingFilter} onValueChange={(value) => { setRemainingFilter(value as RemainingFilter); setPage(1); }}>

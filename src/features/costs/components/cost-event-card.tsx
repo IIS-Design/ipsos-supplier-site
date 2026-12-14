@@ -31,7 +31,7 @@ function Metric({ value, field, unit }: { value?: number; field?: number; unit: 
   return <><span>{value == null ? <NotAvailable /> : `${value}${unit}`}</span>{field != null && <span className="mt-1 block text-xs text-muted-foreground">Field: {field}{unit}{value != null ? ` (${field - value > 0 ? "+" : ""}${Number((field - value).toFixed(2))}${unit})` : ""}</span>}</>;
 }
 function Detail({ label, children }: { label: string; children: React.ReactNode }) {
-  return <div className="min-w-0"><dt className="text-xs text-muted-foreground">{label}</dt><dd className="mt-1 wrap-break-word text-foreground">{children}</dd></div>;
+  return <div className="min-w-0"><dt className="text-xs text-muted-foreground">{label}</dt><dd className="mt-1 min-h-7 leading-7 wrap-break-word text-foreground">{children}</dd></div>;
 }
 function Reason({ label, reason }: { label: string; reason?: string }) {
   if (!reason) return null;
@@ -57,7 +57,7 @@ function recordMetadata(records: Cost[], users: User[], history: boolean): Metad
 }
 function Metadata({ fields }: { fields: MetadataField[] }) {
   if (!fields.length) return null;
-  return <dl className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-xs">{fields.map(field => <div key={field.label} className="min-w-0 wrap-break-word"><dt className="inline text-muted-foreground">{field.label}: </dt><dd className={`inline align-middle ${typeof field.value === "string" && field.value === "N/A" ? "text-muted-foreground" : "text-foreground"}`}>{field.value}</dd></div>)}</dl>;
+  return <dl className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-xs">{fields.map(field => <div key={field.label} className="min-w-0 wrap-break-word"><dt className="inline text-muted-foreground">{field.label}: </dt><dd className={`inline align-baseline ${typeof field.value === "string" && field.value === "N/A" ? "text-muted-foreground" : "text-foreground"}`}>{field.value}</dd></div>)}</dl>;
 }
 function EntryTable({ records, users, history }: { records: Cost[]; users: User[]; history: boolean }) {
   const subsampleMetadata = recordMetadata(records, users, history);
@@ -98,8 +98,8 @@ export function CostEventCard({ group, open, onOpenChange, expandedIds, onToggle
   return <li className={`${styles.card} min-w-0 rounded-md border ${selected ? "border-indigo-300 ring-1 ring-indigo-200" : "border-border"}`}>
     <Collapsible open={open} onOpenChange={onOpenChange}>
       <div className={`${styles.header} flex items-start gap-1 rounded-t-md px-3 py-3 ${open ? "" : "rounded-b-md"}`}>
-        {canSelect && <label className="flex size-9 shrink-0 items-center justify-center"><Checkbox aria-label={`Select all pending costs for ${name}`} checked={selected} onCheckedChange={checked => onSelect(checked === true)} /></label>}
-        <CollapsibleTrigger asChild><Button aria-label={`${open ? "Collapse" : "Expand"} costs for ${name}`} className="mt-0.5 size-7 shrink-0 px-0" size="sm" variant="ghost">{open ? <ChevronDown className="size-4" /> : <ChevronRight className="size-4" />}</Button></CollapsibleTrigger>
+        {canSelect && <label className="flex size-7 shrink-0 items-center justify-center"><Checkbox aria-label={`Select all pending costs for ${name}`} checked={selected} onCheckedChange={checked => onSelect(checked === true)} /></label>}
+        <CollapsibleTrigger asChild><Button aria-label={`${open ? "Collapse" : "Expand"} costs for ${name}`} className="size-7 shrink-0 px-0" size="sm" variant="ghost">{open ? <ChevronDown className="size-4" /> : <ChevronRight className="size-4" />}</Button></CollapsibleTrigger>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
             <div className="min-w-0 flex-1 basis-56"><div className="flex flex-wrap items-center gap-x-2 gap-y-1"><div className="flex flex-wrap gap-1">{statuses.map(status => <CostStatusBadge key={status} status={status} />)}</div><h2 className="wrap-break-word text-lg font-normal leading-6"><span className="text-muted-foreground">Project: </span>{group.project ? <Link href={`/projects/${group.project.id}`} className="text-foreground underline-offset-4 hover:text-primary hover:underline">{name}</Link> : name}</h2></div><Metadata fields={[

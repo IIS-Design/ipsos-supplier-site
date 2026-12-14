@@ -1,3 +1,4 @@
+import { dateRangeForPreset, localDateValue } from "@/lib/date-ranges";
 import { formatSubsampleId } from "@/lib/subsample-id";
 import type { Cost } from "@/types/cost";
 import type { Project } from "@/types/project";
@@ -119,4 +120,8 @@ export function filterCostGroups(groups: readonly CostGroup[], filters: CostGrou
     ];
     return fields.some((field) => field?.toLocaleLowerCase().includes(query));
   });
+}
+
+export function getCostHistoryDates(now: Date) {
+  return dateRangeForPreset("Last 3 Months", localDateValue(now));
 }

@@ -3,7 +3,7 @@
 import { usePrototypeState } from "@/components/prototype-state";
 import { ScenarioEmpty } from "./scenario-preview";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { fieldMetricRows, metricDifference } from "../field-metrics";
+import { fieldMetricRows, metricDifference, metricAssessment } from "../field-metrics";
 import type { Subsample } from "@/types/subsample";
 
 function valueText(value: number | undefined, unit: string, signed = false) {
@@ -55,9 +55,13 @@ export function FieldProgressPanel({ subsample: original }: { subsample: Subsamp
         <div className="mt-5"><Table>
           <caption className="sr-only">Actual and expected field metrics. Difference is actual minus expected; pp means percentage points.</caption>
           <TableHeader><TableRow><TableHead scope="col">Metric</TableHead><TableHead scope="col" className="text-right">In field</TableHead><TableHead scope="col" className="text-right">Expected</TableHead><TableHead scope="col" className="text-right">Difference</TableHead></TableRow></TableHeader>
-          <TableBody>{fieldMetricRows(subsample).map(metric => <TableRow key={metric.label}><TableCell className="font-medium">{metric.label}</TableCell><TableCell className="text-right tabular-nums">{valueText(metric.actual, metric.unit)}</TableCell><TableCell className="text-right tabular-nums">{valueText(metric.expected, metric.unit)}</TableCell><TableCell className="text-right tabular-nums">{valueText(metricDifference(metric.actual, metric.expected), metric.differenceUnit, true)}</TableCell></TableRow>)}</TableBody>
+          <TableBody>{fieldMetricRows(subsample).map(metric => {
+            const assessment = metricAssessment(metric.actual, metric.expected, metric.lowerIsBetter);
+            const color = assessment === "favorable" ? "font-medium text-emerald-700" : assessment === "unfavorable" ? "font-medium text-rose-700" : "text-muted-foreground";
+            return <TableRow key={metric.label}><TableCell className="font-medium">{metric.label}</TableCell><TableCell className="text-right tabular-nums">{valueText(metric.actual, metric.unit)}</TableCell><TableCell className="text-right tabular-nums">{valueText(metric.expected, metric.unit)}</TableCell><TableCell className={`text-right tabular-nums ${color}`}>{valueText(metricDifference(metric.actual, metric.expected), metric.differenceUnit, true)}{assessment !== "neutral" && <span className="sr-only"> ({assessment})</span>}</TableCell></TableRow>;
+          })}</TableBody>
         </Table></div>
-        <p className="mt-2 text-xs text-muted-foreground">Difference = in field − expected. pp = percentage points.</p>
+        <p className="mt-2 text-xs text-muted-foreground">Difference = in field − expected. pp = percentage points. Green is favorable; red is unfavorable. Lower LOI and abandon rates are favorable.</p>
       </section>
     </div>
     <section aria-labelledby="quota-breakdown-heading" className="space-y-6">
