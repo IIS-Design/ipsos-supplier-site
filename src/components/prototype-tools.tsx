@@ -179,7 +179,11 @@ export function PrototypeTools() {
       {credentials ? (
         <section className="space-y-2">
           <h3 className="font-medium text-foreground">Valid Credentials</h3>
-          <ul className="space-y-1"><li>admin@supplier.com</li><li>user@supplier.com</li></ul>
+          <div className="space-y-3">
+            <div><h4 className="mb-1 text-xs font-medium text-muted-foreground">Administrators</h4><ul className="space-y-1"><li>admin@supplier.com</li><li>admin2@supplier.com</li><li>admin3@supplier.com</li></ul></div>
+            <div><h4 className="mb-1 text-xs font-medium text-muted-foreground">Users</h4><ul className="space-y-1"><li>user@supplier.com</li><li>user2@supplier.com</li><li>user3@supplier.com</li></ul></div>
+          </div>
+          <p className="text-xs text-muted-foreground">Any non-empty password works until a demo password reset is completed.</p>
         </section>
       ) : null}
       {actions.length ? (

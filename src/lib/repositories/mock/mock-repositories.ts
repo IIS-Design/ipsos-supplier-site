@@ -164,6 +164,12 @@ const supplierRepository: SupplierRepository = {
 
 const userGlobal = globalThis as typeof globalThis & { __ipsosAccountUsers?: User[] };
 const userRecords = (userGlobal.__ipsosAccountUsers ??= structuredClone(users));
+// Pick up newly added demo accounts during hot reload without replacing edited profiles.
+for (const seed of users) {
+  if (!userRecords.some(user => user.id === seed.id || user.email.toLowerCase() === seed.email.toLowerCase())) {
+    userRecords.push(structuredClone(seed));
+  }
+}
 
 const userRepository: UserRepository = {
   async manage(supplierId, actorId, input) {

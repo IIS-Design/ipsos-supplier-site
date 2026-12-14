@@ -14,5 +14,125 @@
     "lastName": "Billingson",
     "email": "user@supplier.com",
     "role": "user"
+  },
+  {
+    "id": "user-demo-admin-002",
+    "supplierId": "supplier-northstar",
+    "firstName": "Demo",
+    "lastName": "Admin 2",
+    "email": "admin2@supplier.com",
+    "role": "admin"
+  },
+  {
+    "id": "user-demo-admin-003",
+    "supplierId": "supplier-northstar",
+    "firstName": "Demo",
+    "lastName": "Admin 3",
+    "email": "admin3@supplier.com",
+    "role": "admin"
+  },
+  {
+    "id": "user-demo-user-002",
+    "supplierId": "supplier-northstar",
+    "firstName": "Demo",
+    "lastName": "User 2",
+    "email": "user2@supplier.com",
+    "role": "user"
+  },
+  {
+    "id": "user-demo-user-003",
+    "supplierId": "supplier-northstar",
+    "firstName": "Demo",
+    "lastName": "User 3",
+    "email": "user3@supplier.com",
+    "role": "user"
+  },
+  {
+    "id": "user-ipsos-andres-gandara",
+    "supplierId": "supplier-northstar",
+    "firstName": "Andres",
+    "lastName": "Gandara",
+    "email": "andres.gandara@ipsos.com",
+    "role": "admin"
+  },
+  {
+    "id": "user-ipsos-ligia-sarbu",
+    "supplierId": "supplier-northstar",
+    "firstName": "Ligia",
+    "lastName": "Sarbu",
+    "email": "ligia.sarbu@ipsos.com",
+    "role": "admin"
+  },
+  {
+    "id": "user-ipsos-georgiana-pirvu",
+    "supplierId": "supplier-northstar",
+    "firstName": "Georgiana",
+    "lastName": "Pirvu",
+    "email": "georgiana.pirvu@ipsos.com",
+    "role": "admin"
+  },
+  {
+    "id": "user-ipsos-lidia-pascal",
+    "supplierId": "supplier-northstar",
+    "firstName": "Lidia",
+    "lastName": "Pascal",
+    "email": "lidia.pascal@ipsos.com",
+    "role": "admin"
+  },
+  {
+    "id": "user-ipsos-daniela-lunguleasa",
+    "supplierId": "supplier-northstar",
+    "firstName": "Daniela",
+    "lastName": "Lunguleasa",
+    "email": "daniela.lunguleasa@ipsos.com",
+    "role": "admin"
+  },
+  {
+    "id": "user-ipsos-andreea-popeanca",
+    "supplierId": "supplier-northstar",
+    "firstName": "Andreea",
+    "lastName": "Popeanca",
+    "email": "andreea.popeanca@ipsos.com",
+    "role": "admin"
+  },
+  {
+    "id": "user-ipsos-eliza-cernea",
+    "supplierId": "supplier-northstar",
+    "firstName": "Eliza",
+    "lastName": "Cernea",
+    "email": "eliza.cernea@ipsos.com",
+    "role": "admin"
+  },
+  {
+    "id": "user-ipsos-razvan-mihai",
+    "supplierId": "supplier-northstar",
+    "firstName": "Razvan",
+    "lastName": "Mihai",
+    "email": "razvan.mihai@ipsos.com",
+    "role": "admin"
+  },
+  {
+    "id": "user-ipsos-irina-badea",
+    "supplierId": "supplier-northstar",
+    "firstName": "Irina",
+    "lastName": "Badea",
+    "email": "irina.badea@ipsos.com",
+    "role": "admin"
+  },
+  {
+    "id": "user-ipsos-andreea-enache",
+    "supplierId": "supplier-northstar",
+    "firstName": "Andreea",
+    "lastName": "Enache",
+    "email": "andreea.enache@ipsos.com",
+    "role": "admin"
+  },
+  {
+    "id": "user-ipsos-hernan-cersosimo",
+    "supplierId": "supplier-northstar",
+    "firstName": "Hernan",
+    "lastName": "Cersosimo",
+    "email": "hernan.cersosimo@ipsos.com",
+    "role": "admin"
   }
 ]
